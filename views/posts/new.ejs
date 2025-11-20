@@ -138,5 +138,10 @@
 
     dateInput.min = formatDate(today);
     dateInput.max = formatDate(oneWeekFromNow);
+
+    // Set default value to today if empty
+    if (!dateInput.value) {
+      dateInput.value = formatDate(today);
+    }
   })();
 </script>

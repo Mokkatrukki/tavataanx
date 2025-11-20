@@ -221,6 +221,103 @@ router.get('/:id', optionalAuth, (req: Request, res: Response) => {
   });
 });
 
+// GET /posts/:postId/chat/:requestId - View chat with specific join request
+router.get('/:postId/chat/:requestId', requireAuth, (req: Request, res: Response) => {
+  const postId = req.params.postId;
+  const requestId = req.params.requestId;
+
+  // Get post with creator info
+  const post: any = db.prepare(`
+    SELECT
+      posts.*,
+      users.nickname as creator_nickname,
+      users.age as creator_age,
+      users.genre as creator_genre,
+      users.about_me as creator_about_me,
+      users.username as creator_username
+    FROM posts
+    LEFT JOIN users ON posts.user_id = users.id
+    WHERE posts.id = ?
+  `).get(postId);
+
+  if (!post) {
+    return res.status(404).send('Post not found');
+  }
+
+  // Get the specific join request
+  const joinRequest: any = db.prepare(`
+    SELECT
+      join_requests.*,
+      users.nickname as requester_nickname,
+      users.username as requester_username,
+      users.age as requester_age,
+      users.genre as requester_genre,
+      users.about_me as requester_about_me
+    FROM join_requests
+    LEFT JOIN users ON join_requests.requester_id = users.id
+    WHERE join_requests.id = ? AND join_requests.post_id = ?
+  `).get(requestId, postId);
+
+  if (!joinRequest) {
+    return res.status(404).send('Join request not found');
+  }
+
+  // Check authorization: user must be either the post creator or the requester
+  const isCreator = req.session.userId === post.user_id;
+  const isRequester = req.session.userId === joinRequest.requester_id;
+
+  if (!isCreator && !isRequester) {
+    return res.status(403).send('Unauthorized');
+  }
+
+  // Get all join requests for navigation (only if creator)
+  let allRequests: any[] = [];
+  let currentIndex = -1;
+  let prevRequestId = null;
+  let nextRequestId = null;
+
+  if (isCreator) {
+    allRequests = db.prepare(`
+      SELECT id FROM join_requests
+      WHERE post_id = ?
+      ORDER BY created_at DESC
+    `).all(postId);
+
+    currentIndex = allRequests.findIndex((r: any) => r.id === parseInt(requestId));
+    if (currentIndex > 0) {
+      prevRequestId = allRequests[currentIndex - 1].id;
+    }
+    if (currentIndex < allRequests.length - 1) {
+      nextRequestId = allRequests[currentIndex + 1].id;
+    }
+  }
+
+  // Get messages for this join request
+  const messages = db.prepare(`
+    SELECT
+      messages.*,
+      users.nickname as sender_nickname,
+      users.username as sender_username
+    FROM messages
+    LEFT JOIN users ON messages.sender_id = users.id
+    WHERE messages.join_request_id = ?
+    ORDER BY messages.created_at ASC
+  `).all(requestId);
+
+  res.render('posts/chat', {
+    title: 'Keskustelu',
+    post,
+    joinRequest,
+    messages,
+    isCreator,
+    isRequester,
+    currentIndex: currentIndex + 1, // 1-indexed for display
+    totalRequests: allRequests.length,
+    prevRequestId,
+    nextRequestId,
+  });
+});
+
 // POST /posts/:id/close - Close a post
 router.post('/:id/close', requireAuth, (req: Request, res: Response) => {
   const postId = req.params.id;

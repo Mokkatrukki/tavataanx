@@ -2,7 +2,11 @@ import Database from 'better-sqlite3';
 import path from 'path';
 import fs from 'fs';
 
-const dbDir = path.join(__dirname, '../../data');
+// In production (Fly.io), use the mounted volume at /data
+// In development, use local data directory
+const dbDir = process.env.NODE_ENV === 'production'
+  ? '/data'
+  : path.join(__dirname, '../../data');
 const dbPath = path.join(dbDir, 'tavataanx.db');
 
 // Ensure data directory exists

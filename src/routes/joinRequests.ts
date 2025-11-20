@@ -169,10 +169,10 @@ router.post('/join-requests/:id/message', requireAuth, (req: Request, res: Respo
       VALUES (?, ?, ?, 'user')
     `).run(requestId, req.session.userId, sanitizedMessage);
 
-    res.redirect(`/posts/${joinRequest.post_id}#request-${requestId}`);
+    res.redirect(`/posts/${joinRequest.post_id}/chat/${requestId}`);
   } catch (error) {
     console.error('Message send error:', error);
-    res.redirect(`/posts/${joinRequest.post_id}`);
+    res.redirect(`/posts/${joinRequest.post_id}/chat/${requestId}`);
   }
 });
 
@@ -216,10 +216,10 @@ router.post('/join-requests/:id/accept', requireAuth, (req: Request, res: Respon
       VALUES (?, ?, ?, 'system')
     `).run(requestId, req.session.userId, 'Pyyntö hyväksyttiin');
 
-    res.redirect(`/posts/${joinRequest.post_id}#request-${requestId}`);
+    res.redirect(`/posts/${joinRequest.post_id}/chat/${requestId}`);
   } catch (error) {
     console.error('Accept request error:', error);
-    res.redirect(`/posts/${joinRequest.post_id}`);
+    res.redirect(`/posts/${joinRequest.post_id}/chat/${requestId}`);
   }
 });
 
@@ -263,10 +263,10 @@ router.post('/join-requests/:id/reject', requireAuth, (req: Request, res: Respon
       VALUES (?, ?, ?, 'system')
     `).run(requestId, req.session.userId, 'Pyyntö hylättiin');
 
-    res.redirect(`/posts/${joinRequest.post_id}#request-${requestId}`);
+    res.redirect(`/posts/${joinRequest.post_id}/chat/${requestId}`);
   } catch (error) {
     console.error('Reject request error:', error);
-    res.redirect(`/posts/${joinRequest.post_id}`);
+    res.redirect(`/posts/${joinRequest.post_id}/chat/${requestId}`);
   }
 });
 

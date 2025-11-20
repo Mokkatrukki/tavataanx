@@ -152,6 +152,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - bcrypt for password hashing
 
 ### Future Enhancements (Post-POC)
+- **htmx integration** for smoother navigation between chats (partial page updates, no full reloads)
 - PostgreSQL migration for production
 - OpenStreetMap/Nominatim for city/location API
 - Profile image uploads
@@ -334,11 +335,31 @@ Since this is root folder, no app subdirectories:
 - **Tietoa minusta**: About me
 - **Kaveri ja tutustumis app**: Friend and getting-to-know-you app
 
-## Next Steps
+## Deployment (Fly.io)
 
-1. Review and approve this architecture document
-2. Make decisions on unresolved questions above
-3. Choose specific technologies from recommendations
-4. Create detailed workflow documents in `/docs/`
-5. Design database schema finalization
-6. Get approval to start POC development
+### Production Setup ✓ COMPLETED
+
+The application is deployed to **Fly.io** with cost-optimized configuration:
+
+**Live URL:** https://tavataanx.fly.dev/
+
+**Configuration:**
+- **Region:** Stockholm (arn) - closest to Finland
+- **Machine:** 256MB RAM, shared CPU (minimum size)
+- **Auto-sleep:** Enabled - scales to zero when idle
+- **Database:** SQLite on persistent 1GB encrypted volume
+- **Expected cost:** $1-5/month for low traffic
+
+**Key Features:**
+- ✅ Database persists to `/data` volume (survives restarts)
+- ✅ Migrations run automatically on startup
+- ✅ Sessions work correctly behind Fly.io proxy
+- ✅ Auto-stop/auto-start (1-2 sec cold start)
+
+**Important Configuration Details:**
+1. Database path: `/data/tavataanx.db` (production) vs `./data/tavataanx.db` (development)
+2. Express proxy trust: `app.set('trust proxy', 1)` for Fly.io
+3. Session configuration: `proxy: true`, `sameSite: 'lax'`, `secure: true`
+4. Environment variables: `NODE_ENV=production`, `SESSION_SECRET` (set via Fly secrets)
+
+See `DEPLOYMENT.md` for detailed deployment instructions and management commands.

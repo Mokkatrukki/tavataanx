@@ -1,0 +1,134 @@
+<% layout('layouts/main') %>
+
+<div class="max-w-2xl mx-auto">
+  <!-- Post Header (same as detail page) -->
+  <div class="border-2 border-border p-4 bg-bg-alt mb-4">
+    <div class="border-b-2 border-border pb-4 mb-4">
+      <h1 class="text-xl font-bold">[<%= post.category.toUpperCase() %>] <%= post.title %></h1>
+    </div>
+
+    <div class="space-y-1">
+      <div class="flex">
+        <span class="inline-block w-32 text-text-muted text-sm">päivä/aika:</span>
+        <span class="text-text">
+          <%= new Date(post.activity_datetime).toLocaleDateString('fi-FI') %>
+          klo <%= new Date(post.activity_datetime).toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' }) %>
+        </span>
+      </div>
+
+      <div class="flex">
+        <span class="inline-block w-32 text-text-muted text-sm">paikka:</span>
+        <span class="text-text"><%= post.place_name %>, <%= post.city %></span>
+      </div>
+
+      <div class="flex">
+        <span class="inline-block w-32 text-text-muted text-sm">kuvaus:</span>
+        <span class="text-text text-sm"><%= post.description %></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="border-2 border-border p-3 bg-white mb-4">
+    <div class="flex justify-between items-center">
+      <% if (isCreator && prevRequestId) { %>
+        <a href="/posts/<%= post.id %>/chat/<%= prevRequestId %>" class="text-primary hover:text-secondary text-sm">
+          &lt; edellinen
+        </a>
+      <% } else { %>
+        <span class="text-text-muted text-sm">&lt; edellinen</span>
+      <% } %>
+
+      <a href="/posts/<%= post.id %>" class="text-primary hover:text-secondary text-sm font-bold">
+        takaisin
+      </a>
+
+      <% if (isCreator && nextRequestId) { %>
+        <a href="/posts/<%= post.id %>/chat/<%= nextRequestId %>" class="text-primary hover:text-secondary text-sm">
+          seuraava &gt;
+        </a>
+      <% } else { %>
+        <span class="text-text-muted text-sm">seuraava &gt;</span>
+      <% } %>
+    </div>
+
+    <% if (isCreator && totalRequests > 0) { %>
+      <div class="text-center mt-2 text-xs text-text-muted">
+        Pyyntö <%= currentIndex %> / <%= totalRequests %>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Chat Box -->
+  <div class="border-2 border-border p-4 bg-white">
+    <!-- Chat Header -->
+    <div class="flex justify-between items-center mb-4 pb-3 border-b-2 border-border">
+      <div>
+        <span class="font-bold text-lg">
+          Keskustelu:
+          <a href="/profile/<%= joinRequest.requester_id %>" class="text-primary hover:text-secondary">
+            &lt;<%= joinRequest.requester_nickname || joinRequest.requester_username || 'user' %>&gt;
+          </a>
+        </span>
+      </div>
+      <span class="<%=
+        joinRequest.status === 'pending' ? 'border border-secondary text-secondary' :
+        joinRequest.status === 'accepted' ? 'border border-success text-success' :
+        'border border-primary text-primary'
+      %> px-2 py-1 text-xs font-bold">
+        [<%= joinRequest.status === 'pending' ? 'ODOTTAA' : joinRequest.status === 'accepted' ? 'HYVÄKSYTTY' : 'HYLÄTTY' %>]
+      </span>
+    </div>
+
+    <!-- Messages -->
+    <div class="space-y-2 mb-4 min-h-[300px] max-h-96 overflow-y-auto">
+      <% if (messages.length > 0) { %>
+        <% messages.forEach(function(msg) { %>
+          <% if (msg.message_type === 'system') { %>
+            <div class="text-center my-2">
+              <span class="text-xs text-text-muted bg-bg-alt px-2 py-1 border border-border">
+                <%= msg.message_text %>
+              </span>
+            </div>
+          <% } else { %>
+            <div class="<%= msg.sender_id === user.userId ? 'text-right' : 'text-left' %>">
+              <div class="inline-block max-w-[80%] <%= msg.sender_id === user.userId ? 'bg-secondary text-white' : 'bg-bg-alt border border-border' %> px-3 py-2 text-sm">
+                <div class="font-bold text-xs mb-1">
+                  <%= msg.sender_id === user.userId ? 'Sinä' : (isCreator ? joinRequest.requester_nickname || 'Käyttäjä' : post.creator_nickname || 'Ilmoittaja') %>
+                </div>
+                <div class="whitespace-pre-wrap"><%= msg.message_text %></div>
+                <div class="text-xs opacity-70 mt-1"><%= new Date(msg.created_at).toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' }) %></div>
+              </div>
+            </div>
+          <% } %>
+        <% }); %>
+      <% } else { %>
+        <div class="text-center text-text-muted text-sm py-8">
+          Ei viestejä vielä
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Send Message Form -->
+    <% if (joinRequest.status !== 'rejected') { %>
+      <form action="/join-requests/<%= joinRequest.id %>/message" method="POST" class="mb-4">
+        <div class="flex gap-2">
+          <input type="text" name="message" placeholder="Kirjoita viesti..." class="flex-1 bg-white text-sm px-2 py-1" maxlength="1000" required />
+          <button type="submit" class="btn-secondary text-xs px-3">[ LÄHETÄ ]</button>
+        </div>
+      </form>
+    <% } %>
+
+    <!-- Accept/Reject Buttons (Creator only, if pending) -->
+    <% if (isCreator && joinRequest.status === 'pending') { %>
+      <div class="flex gap-4 justify-center pt-3 border-t border-border">
+        <form action="/join-requests/<%= joinRequest.id %>/accept" method="POST" class="inline">
+          <button type="submit" class="btn-primary text-sm">[ HYVÄKSY ]</button>
+        </form>
+        <form action="/join-requests/<%= joinRequest.id %>/reject" method="POST" class="inline">
+          <button type="submit" class="btn-secondary text-sm">[ HYLKÄÄ ]</button>
+        </form>
+      </div>
+    <% } %>
+  </div>
+</div>

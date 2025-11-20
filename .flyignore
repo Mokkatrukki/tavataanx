@@ -1,0 +1,14 @@
+node_modules
+.git
+.github
+.vscode
+.idea
+*.log
+.env
+.env.local
+data/*.db
+data/*.db-shm
+data/*.db-wal
+README.md
+DEPLOYMENT.md
+docs/

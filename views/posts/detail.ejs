@@ -235,22 +235,26 @@
   </div>
 </div>
 
-<% if (isCreator && joinRequests.length > 1) { %>
+<% if (isCreator && joinRequests.length > 0) { %>
 <script>
 function toggleRequest(requestId) {
   const content = document.getElementById('content-' + requestId);
   const arrow = document.getElementById('arrow-' + requestId);
+
+  if (!content || !arrow) return;
+
   const isHidden = content.classList.contains('hidden');
 
   // Close all other requests
-  <% joinRequests.forEach(function(req) { %>
-    const otherContent = document.getElementById('content-<%= req.id %>');
-    const otherArrow = document.getElementById('arrow-<%= req.id %>');
-    if (otherContent && otherContent !== content) {
-      otherContent.classList.add('hidden');
-      otherArrow.style.transform = '';
+  const allRequests = [<%= joinRequests.map(r => r.id).join(',') %>];
+  allRequests.forEach(function(otherId) {
+    if (otherId !== requestId) {
+      const otherContent = document.getElementById('content-' + otherId);
+      const otherArrow = document.getElementById('arrow-' + otherId);
+      if (otherContent) otherContent.classList.add('hidden');
+      if (otherArrow) otherArrow.style.transform = '';
     }
-  <% }); %>
+  });
 
   // Toggle current request
   if (isHidden) {

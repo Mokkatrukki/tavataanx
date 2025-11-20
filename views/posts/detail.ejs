@@ -238,15 +238,22 @@
 <% if (isCreator && joinRequests.length > 0) { %>
 <script>
 function toggleRequest(requestId) {
+  // Convert to string for consistent comparison
+  requestId = String(requestId);
+
   const content = document.getElementById('content-' + requestId);
   const arrow = document.getElementById('arrow-' + requestId);
 
-  if (!content || !arrow) return;
+  if (!content || !arrow) {
+    console.error('Could not find elements for request:', requestId);
+    return;
+  }
 
   const isHidden = content.classList.contains('hidden');
+  console.log('Toggle request:', requestId, 'Currently hidden:', isHidden);
 
   // Close all other requests
-  const allRequests = [<%= joinRequests.map(r => r.id).join(',') %>];
+  const allRequests = [<%= joinRequests.map(r => `'${r.id}'`).join(',') %>];
   allRequests.forEach(function(otherId) {
     if (otherId !== requestId) {
       const otherContent = document.getElementById('content-' + otherId);
@@ -264,6 +271,8 @@ function toggleRequest(requestId) {
     content.classList.add('hidden');
     arrow.style.transform = '';
   }
+
+  console.log('After toggle, hidden:', content.classList.contains('hidden'));
 }
 </script>
 <% } %>

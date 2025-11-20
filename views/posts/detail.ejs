@@ -253,7 +253,7 @@ function toggleRequest(requestId) {
   console.log('Toggle request:', requestId, 'Currently hidden:', isHidden);
 
   // Close all other requests
-  const allRequests = [<%= joinRequests.map(r => `'${r.id}'`).join(',') %>];
+  const allRequests = [<%- joinRequests.map(r => `'${r.id}'`).join(',') %>];
   allRequests.forEach(function(otherId) {
     if (otherId !== requestId) {
       const otherContent = document.getElementById('content-' + otherId);

@@ -1,0 +1,74 @@
+<% layout('layouts/main') %>
+
+<div class="max-w-2xl mx-auto">
+  <div class="box-terminal">
+    <h2 class="text-xl font-bold mb-4">&gt; muokkaa profiilia</h2>
+    <p class="text-sm text-text-muted mb-6">
+      Kaikki kentät ovat valinnaisia. Täytä vain mitä haluat jakaa.
+    </p>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="border-2 border-primary bg-white p-3 mb-4 text-primary text-sm">
+        ! <%= error %>
+      </div>
+    <% } %>
+
+    <form action="/profile/edit" method="POST" class="space-y-4">
+      <div>
+        <label for="nickname" class="block text-sm mb-1">nimimerkki:</label>
+        <input
+          type="text"
+          id="nickname"
+          name="nickname"
+          maxlength="50"
+          class="w-full bg-white"
+          value="<%= typeof user !== 'undefined' && user.nickname ? user.nickname : '' %>"
+        />
+      </div>
+
+      <div>
+        <label for="age" class="block text-sm mb-1">ikä:</label>
+        <input
+          type="number"
+          id="age"
+          name="age"
+          min="13"
+          max="120"
+          class="w-full bg-white"
+          value="<%= typeof user !== 'undefined' && user.age ? user.age : '' %>"
+        />
+      </div>
+
+      <div>
+        <label for="genre" class="block text-sm mb-1">sukupuoli:</label>
+        <select id="genre" name="genre" class="w-full bg-white">
+          <option value="">- valitse -</option>
+          <option value="mies" <%= typeof user !== 'undefined' && user.genre === 'mies' ? 'selected' : '' %>>mies</option>
+          <option value="nainen" <%= typeof user !== 'undefined' && user.genre === 'nainen' ? 'selected' : '' %>>nainen</option>
+          <option value="muu" <%= typeof user !== 'undefined' && user.genre === 'muu' ? 'selected' : '' %>>muu</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="about_me" class="block text-sm mb-1">tietoa minusta:</label>
+        <textarea
+          id="about_me"
+          name="about_me"
+          rows="4"
+          maxlength="500"
+          class="w-full bg-white"
+        ><%= typeof user !== 'undefined' && user.about_me ? user.about_me : '' %></textarea>
+        <p class="text-xs text-text-muted mt-1">max 500 merkkiä</p>
+      </div>
+
+      <div class="flex gap-2">
+        <button type="submit" class="btn-primary">
+          [ TALLENNA ]
+        </button>
+        <a href="/profile/me" class="btn-secondary">
+          [ peruuta ]
+        </a>
+      </div>
+    </form>
+  </div>
+</div>

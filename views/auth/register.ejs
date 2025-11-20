@@ -1,0 +1,67 @@
+<% layout('layouts/main') %>
+
+<div class="max-w-md mx-auto">
+  <div class="box-terminal">
+    <h1 class="text-2xl font-bold mb-6 text-center">T A V A T A A N X</h1>
+
+    <h2 class="text-lg font-bold mb-4">&gt; rekisteröidy</h2>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="border-2 border-primary bg-white p-3 mb-4 text-primary text-sm">
+        ! <%= error %>
+      </div>
+    <% } %>
+
+    <form action="/register" method="POST" class="space-y-4">
+      <div>
+        <label for="username" class="block text-sm mb-1">käyttäjätunnus:</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          required
+          minlength="3"
+          maxlength="20"
+          pattern="[a-zA-Z0-9_]+"
+          class="w-full bg-white"
+          value="<%= typeof formData !== 'undefined' ? formData.username : '' %>"
+        />
+        <p class="text-xs text-text-muted mt-1">3-20 merkkiä, vain kirjaimet, numerot ja alaviiva</p>
+      </div>
+
+      <div>
+        <label for="password" class="block text-sm mb-1">salasana:</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          required
+          minlength="8"
+          class="w-full bg-white"
+        />
+        <p class="text-xs text-text-muted mt-1">vähintään 8 merkkiä</p>
+      </div>
+
+      <div>
+        <label for="confirmPassword" class="block text-sm mb-1">vahvista salasana:</label>
+        <input
+          type="password"
+          id="confirmPassword"
+          name="confirmPassword"
+          required
+          minlength="8"
+          class="w-full bg-white"
+        />
+      </div>
+
+      <button type="submit" class="btn-primary w-full mt-6">
+        [ REKISTERÖIDY ]
+      </button>
+    </form>
+
+    <div class="mt-6 text-center text-sm">
+      <p class="text-text-muted">onko sinulla jo tili?</p>
+      <a href="/login" class="text-primary hover:text-secondary">&gt; kirjaudu</a>
+    </div>
+  </div>
+</div>

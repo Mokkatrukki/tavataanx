@@ -1,0 +1,179 @@
+import { Router, Request, Response } from 'express';
+import db from '../db/database';
+import { requireAuth, optionalAuth } from '../middleware/auth';
+import { sanitizeInput } from '../middleware/validation';
+
+const router = Router();
+
+// GET /posts - List all posts
+router.get('/', optionalAuth, (req: Request, res: Response) => {
+  const category = req.query.category as string || '';
+  const city = req.query.city as string || '';
+
+  let query = `
+    SELECT
+      posts.*,
+      users.nickname as creator_nickname
+    FROM posts
+    LEFT JOIN users ON posts.user_id = users.id
+    WHERE 1=1
+  `;
+
+  const params: any[] = [];
+
+  if (category) {
+    query += ' AND posts.category = ?';
+    params.push(category);
+  }
+
+  if (city) {
+    query += ' AND posts.city LIKE ?';
+    params.push(`%${city}%`);
+  }
+
+  query += ' ORDER BY posts.created_at DESC';
+
+  const posts = db.prepare(query).all(...params);
+
+  res.render('posts/index', {
+    title: 'Posts',
+    posts,
+    category,
+    city,
+  });
+});
+
+// GET /posts/new - Show create post form
+router.get('/new', requireAuth, (req: Request, res: Response) => {
+  res.render('posts/new', { title: 'Create Post' });
+});
+
+// POST /posts/new - Create new post
+router.post('/new', requireAuth, (req: Request, res: Response) => {
+  const {
+    category,
+    title,
+    description,
+    place_name,
+    city,
+    activity_date,
+    activity_time,
+    recognition_info,
+  } = req.body;
+
+  // Validate required fields
+  if (!category || !title || !description || !place_name || !city || !activity_date || !activity_time) {
+    return res.render('posts/new', {
+      title: 'Create Post',
+      error: 'All required fields must be filled',
+      formData: req.body,
+    });
+  }
+
+  // Validate category
+  const validCategories = ['elokuva', 'urheilu', 'hengailu', 'syöminen', 'pelit', 'muu'];
+  if (!validCategories.includes(category)) {
+    return res.render('posts/new', {
+      title: 'Create Post',
+      error: 'Invalid category',
+      formData: req.body,
+    });
+  }
+
+  // Combine date and time
+  const activityDatetime = `${activity_date} ${activity_time}:00`;
+
+  // Sanitize inputs
+  const sanitizedTitle = sanitizeInput(title, 100);
+  const sanitizedDescription = sanitizeInput(description, 1000);
+  const sanitizedPlaceName = sanitizeInput(place_name, 100);
+  const sanitizedCity = sanitizeInput(city, 50);
+  const sanitizedRecognitionInfo = recognition_info ? sanitizeInput(recognition_info, 200) : null;
+
+  // Insert post
+  try {
+    const result = db.prepare(`
+      INSERT INTO posts (user_id, category, title, description, place_name, city, activity_datetime, recognition_info)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      req.session.userId,
+      category,
+      sanitizedTitle,
+      sanitizedDescription,
+      sanitizedPlaceName,
+      sanitizedCity,
+      activityDatetime,
+      sanitizedRecognitionInfo
+    );
+
+    res.redirect(`/posts/${result.lastInsertRowid}`);
+  } catch (error) {
+    console.error('Post creation error:', error);
+    res.render('posts/new', {
+      title: 'Create Post',
+      error: 'An error occurred while creating the post',
+      formData: req.body,
+    });
+  }
+});
+
+// GET /posts/:id - View single post
+router.get('/:id', optionalAuth, (req: Request, res: Response) => {
+  const postId = req.params.id;
+
+  // Get post with creator info
+  const post = db.prepare(`
+    SELECT
+      posts.*,
+      users.nickname as creator_nickname,
+      users.age as creator_age,
+      users.genre as creator_genre,
+      users.about_me as creator_about_me,
+      users.username as creator_username
+    FROM posts
+    LEFT JOIN users ON posts.user_id = users.id
+    WHERE posts.id = ?
+  `).get(postId);
+
+  if (!post) {
+    return res.status(404).send('Post not found');
+  }
+
+  // Get join requests if user is the creator
+  let joinRequests = [];
+  if (req.session.userId && req.session.userId === post.user_id) {
+    joinRequests = db.prepare(`
+      SELECT
+        join_requests.*,
+        users.nickname as requester_nickname,
+        users.username as requester_username,
+        users.age as requester_age,
+        users.genre as requester_genre
+      FROM join_requests
+      LEFT JOIN users ON join_requests.requester_id = users.id
+      WHERE join_requests.post_id = ?
+      ORDER BY join_requests.created_at DESC
+    `).all(postId);
+  }
+
+  // Check if current user has already requested to join
+  let userJoinRequest = null;
+  if (req.session.userId) {
+    userJoinRequest = db.prepare(`
+      SELECT * FROM join_requests
+      WHERE post_id = ? AND requester_id = ?
+    `).get(postId, req.session.userId);
+  }
+
+  const isCreator = req.session.userId === post.user_id;
+
+  res.render('posts/detail', {
+    title: post.title,
+    post,
+    joinRequests,
+    userJoinRequest,
+    isCreator,
+  });
+});
+
+export default router;

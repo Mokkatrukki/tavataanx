@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TavataanX - Retro Terminal UI Examples</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Variables */
+        :root {
+            --color-primary: #D94F1F;      /* Darker orange-red for contrast */
+            --color-secondary: #E67E22;    /* Warm orange */
+            --color-tertiary: #F39C12;     /* Warm golden yellow */
+            --color-bg: #FBF8F1;           /* Warm cream/beige background */
+            --color-bg-alt: #F5EFE0;       /* Slightly darker cream for boxes */
+            --color-text: #2C2416;         /* Dark warm brown text */
+            --color-text-muted: #6B5D4F;   /* Muted brown for secondary text */
+            --color-border: #D4C4A8;       /* Warm tan border */
+        }
+
+        /* Reset & Base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            background: var(--color-bg);
+            color: var(--color-text);
+            font-family: 'IBM Plex Mono', 'Courier New', Courier, monospace;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        body {
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        a {
+            color: var(--color-primary);
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: var(--color-secondary);
+            text-decoration: underline;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            color: var(--color-tertiary);
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 3rem 0 1rem 0;
+            color: var(--color-primary);
+            border-bottom: 2px solid var(--color-border);
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin: 2rem 0 1rem 0;
+            color: var(--color-text);
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        /* Box/Container */
+        .box {
+            border: 2px solid var(--color-border);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            background: var(--color-bg-alt);
+        }
+
+        .box-title {
+            border-bottom: 1px solid var(--color-border);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: none;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: var(--color-bg);
+            border: 2px solid var(--color-primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--color-secondary);
+            border-color: var(--color-secondary);
+            text-decoration: none;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--color-text-muted);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            color: var(--color-primary);
+            border-color: var(--color-primary);
+            text-decoration: none;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.25rem;
+            color: var(--color-text);
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="email"],
+        input[type="number"],
+        input[type="datetime-local"],
+        textarea,
+        select {
+            width: 100%;
+            background: #FFFFFF;
+            color: var(--color-text);
+            border: 2px solid var(--color-border);
+            padding: 0.75rem;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Navigation */
+        nav {
+            border-bottom: 2px solid var(--color-border);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        nav a {
+            margin: 0 0.5rem;
+        }
+
+        nav .divider {
+            color: var(--color-border);
+            margin: 0 0.25rem;
+        }
+
+        nav .active {
+            color: var(--color-tertiary);
+            font-weight: 700;
+        }
+
+        /* Post List Item (IRC Style) */
+        .post-item {
+            border-bottom: 1px solid var(--color-border);
+            padding: 1rem 0;
+        }
+
+        .post-item:last-child {
+            border-bottom: none;
+        }
+
+        .post-meta {
+            color: var(--color-text-muted);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .post-category {
+            color: var(--color-tertiary);
+            font-weight: 700;
+        }
+
+        .post-title {
+            color: var(--color-text);
+            margin-bottom: 0.25rem;
+        }
+
+        .post-title::before {
+            content: "> ";
+            color: var(--color-primary);
+        }
+
+        .post-location::before {
+            content: "@ ";
+            color: var(--color-secondary);
+        }
+
+        .post-datetime::before {
+            content: "! ";
+            color: var(--color-primary);
+        }
+
+        .post-location,
+        .post-datetime {
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+        }
+
+        /* Status Badges */
+        .status {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+
+        .status-open {
+            background: var(--color-tertiary);
+            color: var(--color-text);
+            font-weight: 700;
+        }
+
+        .status-closed {
+            background: var(--color-bg-alt);
+            color: var(--color-text-muted);
+            border: 1px solid var(--color-border);
+        }
+
+        .status-pending {
+            background: var(--color-secondary);
+            color: #FFFFFF;
+            font-weight: 700;
+        }
+
+        .status-accepted {
+            background: #27AE60;
+            color: #FFFFFF;
+            font-weight: 700;
+        }
+
+        .status-rejected {
+            background: var(--color-primary);
+            color: #FFFFFF;
+            font-weight: 700;
+        }
+
+        /* Message Thread */
+        .message {
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px dotted var(--color-border);
+        }
+
+        .message:last-child {
+            border-bottom: none;
+        }
+
+        .message-meta {
+            color: var(--color-text-muted);
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .message-timestamp {
+            color: var(--color-text-muted);
+        }
+
+        .message-username {
+            color: var(--color-primary);
+        }
+
+        .message-text {
+            margin-left: 1rem;
+        }
+
+        /* Profile Display */
+        .profile-field {
+            margin-bottom: 0.75rem;
+        }
+
+        .profile-label {
+            display: inline-block;
+            width: 150px;
+            color: var(--color-text-muted);
+        }
+
+        .profile-value {
+            color: var(--color-text);
+        }
+
+        /* Separator */
+        .separator {
+            border: none;
+            border-top: 1px solid var(--color-border);
+            margin: 2rem 0;
+        }
+
+        /* Link with arrow */
+        .link-arrow::before {
+            content: "> ";
+            color: var(--color-primary);
+        }
+
+        /* Error message */
+        .error {
+            color: var(--color-primary);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .error::before {
+            content: "! ";
+        }
+
+        /* Success message */
+        .success {
+            color: var(--color-tertiary);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .success::before {
+            content: "✓ ";
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.75rem;
+            border: 1px solid var(--color-border);
+        }
+
+        th {
+            background: var(--color-bg);
+            color: var(--color-primary);
+            font-weight: 700;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .profile-label {
+                display: block;
+                width: 100%;
+                margin-bottom: 0.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>T A V A T A A N X</h1>
+
+    <!-- Navigation Example -->
+    <nav>
+        <span class="active">TAVATAANX</span>
+        <span class="divider">|</span>
+        <a href="#" class="active">posts</a>
+        <span class="divider">|</span>
+        <a href="#">profile</a>
+        <span class="divider">|</span>
+        <a href="#">logout</a>
+    </nav>
+
+    <!-- Introduction -->
+    <p style="text-align: center; color: var(--color-text-muted); margin-bottom: 3rem;">
+        Retro terminal UI examples for TavataanX - IRC/BBS inspired design
+    </p>
+
+    <!-- Login Form Example -->
+    <h2>1. Login Form</h2>
+    <div class="box">
+        <div class="box-title">&gt; login</div>
+
+        <form>
+            <div class="form-group">
+                <label for="username">username:</label>
+                <input type="text" id="username" name="username" placeholder="">
+            </div>
+
+            <div class="form-group">
+                <label for="password">password:</label>
+                <input type="password" id="password" name="password" placeholder="">
+                <div class="error">! username or password incorrect</div>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">login</button>
+                <button type="button" class="btn btn-secondary">cancel</button>
+            </div>
+
+            <p style="margin-top: 1.5rem;">
+                <a href="#" class="link-arrow">don't have account? register</a>
+            </p>
+        </form>
+    </div>
+
+    <!-- Post List Example -->
+    <h2>2. Post List (Feed)</h2>
+    <div class="box">
+        <div class="box-title">posts</div>
+
+        <!-- Filter -->
+        <div style="margin-bottom: 1.5rem;">
+            <label>filter:</label>
+            <select style="width: auto; display: inline-block; margin-left: 0.5rem;">
+                <option>all</option>
+                <option>elokuva</option>
+                <option>urheilu</option>
+                <option>hengailu</option>
+                <option>syöminen</option>
+                <option>pelit</option>
+                <option>muu</option>
+            </select>
+            <select style="width: auto; display: inline-block; margin-left: 0.5rem;">
+                <option>all cities</option>
+                <option>Oulu</option>
+                <option>Helsinki</option>
+                <option>Tampere</option>
+            </select>
+        </div>
+
+        <!-- Post Items -->
+        <div class="post-item">
+            <div class="post-meta">
+                <span>[12:30]</span>
+                <span>&lt;user_123&gt;</span>
+                <span class="post-category">ELOKUVA</span>
+                <span>|</span>
+                <span>Oulu</span>
+                <span class="status status-open">[OPEN]</span>
+            </div>
+            <div class="post-title">Katsomaan Terminaattori 2 elokuva</div>
+            <div class="post-location">Elokuvateatteri Star</div>
+            <div class="post-datetime">20.11.2025 klo 20:30</div>
+            <div style="margin-top: 0.5rem;">
+                <a href="#" class="link-arrow">view post</a>
+            </div>
+        </div>
+
+        <div class="post-item">
+            <div class="post-meta">
+                <span>[11:45]</span>
+                <span>&lt;movie_fan&gt;</span>
+                <span class="post-category">HENGAILU</span>
+                <span>|</span>
+                <span>Helsinki</span>
+                <span class="status status-closed">[CLOSED]</span>
+            </div>
+            <div class="post-title">Kahville keskustaan</div>
+            <div class="post-location">Café Regatta</div>
+            <div class="post-datetime">20.11.2025 klo 15:00</div>
+            <div style="margin-top: 0.5rem;">
+                <a href="#" class="link-arrow">view post</a>
+            </div>
+        </div>
+
+        <div class="post-item">
+            <div class="post-meta">
+                <span>[10:15]</span>
+                <span>&lt;sports_lover&gt;</span>
+                <span class="post-category">URHEILU</span>
+                <span>|</span>
+                <span>Tampere</span>
+                <span class="status status-open">[OPEN]</span>
+            </div>
+            <div class="post-title">Lenkille Pyynikin harjulle</div>
+            <div class="post-location">Pyynikin näkötorni</div>
+            <div class="post-datetime">21.11.2025 klo 18:00</div>
+            <div style="margin-top: 0.5rem;">
+                <a href="#" class="link-arrow">view post</a>
+            </div>
+        </div>
+
+        <hr class="separator">
+
+        <div style="text-align: center;">
+            <button class="btn btn-primary">+ create new post</button>
+        </div>
+    </div>
+
+    <!-- Single Post View -->
+    <h2>3. Single Post View</h2>
+    <div class="box">
+        <div class="box-title">[ELOKUVA] Katsomaan Terminaattori 2</div>
+
+        <div class="profile-field">
+            <span class="profile-label">posted by:</span>
+            <span class="profile-value"><a href="#">&lt;user_123&gt;</a></span>
+        </div>
+
+        <div class="profile-field">
+            <span class="profile-label">date/time:</span>
+            <span class="profile-value">20.11.2025 klo 20:30</span>
+        </div>
+
+        <div class="profile-field">
+            <span class="profile-label">location:</span>
+            <span class="profile-value">Elokuvateatteri Star, Oulu</span>
+        </div>
+
+        <div class="profile-field">
+            <span class="profile-label">status:</span>
+            <span class="status status-open">[OPEN]</span>
+        </div>
+
+        <hr class="separator">
+
+        <div style="margin-bottom: 1rem;">
+            <strong>description:</strong>
+        </div>
+        <p style="margin-left: 1rem; color: var(--color-text-muted);">
+            Haluaisin mennä katsomaan klassikko elokuva Terminaattori 2.
+            Olisi kiva jos joku tulee mukaan! Voin tarjota popcornit.
+        </p>
+
+        <div style="margin-bottom: 1rem;">
+            <strong>how to recognize me:</strong>
+        </div>
+        <p style="margin-left: 1rem; color: var(--color-text-muted);">
+            Minulla on punainen takki ja mustat lasit.
+        </p>
+
+        <hr class="separator">
+
+        <div style="text-align: center;">
+            <button class="btn btn-primary">join this post</button>
+            <button class="btn btn-secondary">close post</button>
+        </div>
+
+        <hr class="separator">
+
+        <div style="margin-bottom: 1rem;">
+            <strong>join requests (2 pending):</strong>
+        </div>
+
+        <div class="box" style="margin-bottom: 1rem; padding: 1rem; background: #FFFFFF;">
+            <div style="margin-bottom: 0.5rem;">
+                <span class="post-category">&lt;moviefan99&gt;</span>
+                <span class="status status-pending">[PENDING]</span>
+            </div>
+            <p style="font-size: 0.875rem; color: var(--color-text-muted); margin-bottom: 0.5rem;">
+                "Minulla on sininen reppu ja vihreä hattu"
+            </p>
+            <div>
+                <a href="#" class="link-arrow">view profile</a> |
+                <a href="#" style="color: #27AE60;">accept</a> |
+                <a href="#" style="color: var(--color-primary);">reject</a>
+            </div>
+        </div>
+
+        <div class="box" style="padding: 1rem; background: #FFFFFF;">
+            <div style="margin-bottom: 0.5rem;">
+                <span class="post-category">&lt;film_lover&gt;</span>
+                <span class="status status-accepted">[ACCEPTED]</span>
+            </div>
+            <p style="font-size: 0.875rem; color: var(--color-text-muted); margin-bottom: 0.5rem;">
+                "Tykkään myös T2:sta! Odotan innolla."
+            </p>
+            <div>
+                <a href="#" class="link-arrow">view profile</a> |
+                <a href="#" class="link-arrow">messages</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Thread -->
+    <h2>4. Message Thread</h2>
+    <div class="box">
+        <div class="box-title">messages: &lt;user_123&gt; &lt;--&gt; &lt;film_lover&gt;</div>
+
+        <div class="message">
+            <div class="message-meta">
+                <span class="message-timestamp">[12:30]</span>
+                <span class="message-username">&lt;user_123&gt;</span>
+            </div>
+            <div class="message-text">
+                ok kiva, nähdään siellä! Minulla on punainen takki ja mustat lasit.
+            </div>
+        </div>
+
+        <div class="message">
+            <div class="message-meta">
+                <span class="message-timestamp">[12:35]</span>
+                <span class="message-username">&lt;film_lover&gt;</span>
+            </div>
+            <div class="message-text">
+                Loistavaa! Minä tulen pyörällä, joten voin olla paikalla 15 min aikaisemmin.
+            </div>
+        </div>
+
+        <div class="message">
+            <div class="message-meta">
+                <span class="message-timestamp">[13:00]</span>
+                <span class="message-username">&lt;user_123&gt;</span>
+            </div>
+            <div class="message-text">
+                Hyvä! Voidaan tavata teatterin edessä klo 20:15.
+            </div>
+        </div>
+
+        <hr class="separator">
+
+        <form>
+            <div class="form-group">
+                <label for="message">send message:</label>
+                <textarea id="message" name="message" rows="3"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">send</button>
+        </form>
+    </div>
+
+    <!-- Profile View -->
+    <h2>5. Profile View</h2>
+    <div class="box">
+        <div class="box-title">profile: &lt;user_123&gt;</div>
+
+        <div class="profile-field">
+            <span class="profile-label">nickname:</span>
+            <span class="profile-value">MovieBuff</span>
+        </div>
+
+        <div class="profile-field">
+            <span class="profile-label">age:</span>
+            <span class="profile-value">25</span>
+        </div>
+
+        <div class="profile-field">
+            <span class="profile-label">genre:</span>
+            <span class="profile-value">mies</span>
+        </div>
+
+        <hr class="separator">
+
+        <div style="margin-bottom: 0.5rem;">
+            <strong>about me:</strong>
+        </div>
+        <p style="margin-left: 1rem; color: var(--color-text-muted);">
+            Tykkään elokuvista ja urheilusta. Olen uusi Oulussa ja haluaisin
+            tavata uusia ihmisiä! Erityisesti scifi-elokuvat ja lenkkeily
+            kiinnostavat.
+        </p>
+
+        <hr class="separator">
+
+        <div class="profile-field">
+            <span class="profile-label">member since:</span>
+            <span class="profile-value">15.11.2025</span>
+        </div>
+
+        <div style="margin-top: 1.5rem;">
+            <button class="btn btn-primary">edit profile</button>
+        </div>
+    </div>
+
+    <!-- Create Post Form -->
+    <h2>6. Create Post Form</h2>
+    <div class="box">
+        <div class="box-title">&gt; create new post</div>
+
+        <form>
+            <div class="form-group">
+                <label for="category">category:</label>
+                <select id="category" name="category">
+                    <option value="">-- select --</option>
+                    <option value="elokuva">elokuva</option>
+                    <option value="urheilu">urheilu</option>
+                    <option value="hengailu">hengailu</option>
+                    <option value="syöminen">syöminen</option>
+                    <option value="pelit">pelit</option>
+                    <option value="muu">muu</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="title">title:</label>
+                <input type="text" id="title" name="title" placeholder="e.g. Katsomaan Terminaattori 2">
+            </div>
+
+            <div class="form-group">
+                <label for="description">description:</label>
+                <textarea id="description" name="description"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="place">place name:</label>
+                <input type="text" id="place" name="place" placeholder="e.g. Elokuvateatteri Star">
+            </div>
+
+            <div class="form-group">
+                <label for="city">city:</label>
+                <input type="text" id="city" name="city" placeholder="e.g. Oulu">
+            </div>
+
+            <div class="form-group">
+                <label for="datetime">date and time:</label>
+                <input type="datetime-local" id="datetime" name="datetime">
+            </div>
+
+            <div class="form-group">
+                <label for="recognition">how to recognize me (optional):</label>
+                <textarea id="recognition" name="recognition" rows="2"></textarea>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">create post</button>
+                <button type="button" class="btn btn-secondary">cancel</button>
+            </div>
+
+            <div class="success">✓ Post created successfully!</div>
+        </form>
+    </div>
+
+    <!-- Status Badges Reference -->
+    <h2>7. Status Badges</h2>
+    <div class="box">
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <span class="status status-open">[OPEN]</span>
+            <span class="status status-closed">[CLOSED]</span>
+            <span class="status status-pending">[PENDING]</span>
+            <span class="status status-accepted">[ACCEPTED]</span>
+            <span class="status status-rejected">[REJECTED]</span>
+        </div>
+    </div>
+
+    <!-- Color Palette Reference -->
+    <h2>8. Color Palette</h2>
+    <div class="box">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Hex</th>
+                    <th>Usage</th>
+                    <th>Preview</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Primary</td>
+                    <td>#D94F1F</td>
+                    <td>Buttons, links, accents</td>
+                    <td style="background: var(--color-primary);"></td>
+                </tr>
+                <tr>
+                    <td>Secondary</td>
+                    <td>#E67E22</td>
+                    <td>Hover states</td>
+                    <td style="background: var(--color-secondary);"></td>
+                </tr>
+                <tr>
+                    <td>Tertiary</td>
+                    <td>#F39C12</td>
+                    <td>Status badges, highlights</td>
+                    <td style="background: var(--color-tertiary);"></td>
+                </tr>
+                <tr>
+                    <td>Background</td>
+                    <td>#FBF8F1</td>
+                    <td>Page background (warm cream)</td>
+                    <td style="background: var(--color-bg); border: 1px solid var(--color-border);"></td>
+                </tr>
+                <tr>
+                    <td>Background Alt</td>
+                    <td>#F5EFE0</td>
+                    <td>Box backgrounds</td>
+                    <td style="background: var(--color-bg-alt); border: 1px solid var(--color-border);"></td>
+                </tr>
+                <tr>
+                    <td>Text</td>
+                    <td>#2C2416</td>
+                    <td>Main text (dark brown)</td>
+                    <td style="background: var(--color-text);"></td>
+                </tr>
+                <tr>
+                    <td>Text Muted</td>
+                    <td>#6B5D4F</td>
+                    <td>Secondary text (muted brown)</td>
+                    <td style="background: var(--color-text-muted);"></td>
+                </tr>
+                <tr>
+                    <td>Border</td>
+                    <td>#D4C4A8</td>
+                    <td>Borders, separators (warm tan)</td>
+                    <td style="background: var(--color-border);"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <hr class="separator">
+
+    <p style="text-align: center; color: var(--color-text-muted); padding: 2rem 0;">
+        &copy; 2025 TavataanX | Retro Terminal Style Guide
+    </p>
+
+</body>
+</html>

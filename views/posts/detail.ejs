@@ -1,0 +1,184 @@
+<% layout('layouts/main') %>
+
+<div class="max-w-2xl mx-auto">
+  <!-- Back link -->
+  <div class="mb-4">
+    <a href="/posts" class="text-primary hover:text-secondary text-sm">&lt; takaisin ilmoituksiin</a>
+  </div>
+
+  <!-- Post detail box -->
+  <div class="border-2 border-border p-4 bg-bg-alt">
+    <div class="border-b-2 border-border pb-4 mb-4">
+      <h1 class="text-xl font-bold">[<%= post.category.toUpperCase() %>] <%= post.title %></h1>
+    </div>
+
+    <!-- Creator info -->
+    <div class="space-y-1 mb-4">
+      <div class="flex">
+        <span class="inline-block w-32 text-text-muted text-sm">julkaissut:</span>
+        <% if (typeof user !== 'undefined' && user) { %>
+          <a href="/profile/<%= post.user_id %>" class="text-primary hover:text-secondary">
+            &lt;<%= post.creator_nickname || post.creator_username || 'user_' + post.user_id %>&gt;
+          </a>
+        <% } else { %>
+          <span class="text-text-muted">
+            &lt;<%= post.creator_nickname || 'user_' + post.user_id %>&gt;
+            <span class="text-xs ml-2">(kirjaudu nähdäksesi profiilin)</span>
+          </span>
+        <% } %>
+      </div>
+
+      <div class="flex">
+        <span class="inline-block w-32 text-text-muted text-sm">päivä/aika:</span>
+        <span class="text-text">
+          <%= new Date(post.activity_datetime).toLocaleDateString('fi-FI') %>
+          klo <%= new Date(post.activity_datetime).toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' }) %>
+        </span>
+      </div>
+
+      <div class="flex">
+        <span class="inline-block w-32 text-text-muted text-sm">paikka:</span>
+        <span class="text-text"><%= post.place_name %>, <%= post.city %></span>
+      </div>
+
+      <div class="flex">
+        <span class="inline-block w-32 text-text-muted text-sm">tila:</span>
+        <span class="<%= post.status === 'open' ? 'status-open' : 'status-closed' %> text-xs">
+          [<%= post.status === 'open' ? 'AVOINNA' : 'SULJETTU' %>]
+        </span>
+      </div>
+    </div>
+
+    <hr class="border-t border-border my-4">
+
+    <!-- Description -->
+    <div class="mb-4">
+      <div class="font-bold mb-2 text-sm">kuvaus:</div>
+      <p class="ml-6 text-text-muted text-sm whitespace-pre-wrap"><%= post.description %></p>
+    </div>
+
+    <!-- Recognition info (optional) -->
+    <% if (post.recognition_info) { %>
+      <div class="mb-4">
+        <div class="font-bold mb-2 text-sm">mistä minut tunnistaa:</div>
+        <p class="ml-6 text-text-muted text-sm whitespace-pre-wrap"><%= post.recognition_info %></p>
+      </div>
+    <% } %>
+
+    <hr class="border-t border-border my-4">
+
+    <!-- Action buttons -->
+    <div class="flex flex-wrap gap-4 justify-center">
+      <% if (typeof user !== 'undefined' && user) { %>
+        <% if (isCreator) { %>
+          <!-- Creator can close post -->
+          <% if (post.status === 'open') { %>
+            <form action="/posts/<%= post.id %>/close" method="POST" class="inline">
+              <button type="submit" class="btn-secondary text-sm">[ sulje ilmoitus ]</button>
+            </form>
+          <% } %>
+        <% } else { %>
+          <!-- Non-creator can join -->
+          <% if (post.status === 'open') { %>
+            <% if (!userJoinRequest) { %>
+              <a href="/posts/<%= post.id %>/join" class="btn-primary text-sm">[ haluan mukaan ]</a>
+            <% } else { %>
+              <% if (userJoinRequest.status === 'pending') { %>
+                <span class="border-2 border-secondary text-secondary px-4 py-2 text-sm font-bold">
+                  [ ODOTTAA VASTAUSTA ]
+                </span>
+              <% } else if (userJoinRequest.status === 'accepted') { %>
+                <span class="border-2 border-success text-success px-4 py-2 text-sm font-bold">
+                  [ HYVÄKSYTTY ]
+                </span>
+                <a href="/messages/<%= userJoinRequest.id %>" class="btn-primary text-sm">[ näytä viestit ]</a>
+              <% } else if (userJoinRequest.status === 'rejected') { %>
+                <span class="border-2 border-primary text-primary px-4 py-2 text-sm font-bold">
+                  [ HYLÄTTY ]
+                </span>
+              <% } %>
+            <% } %>
+          <% } else { %>
+            <span class="text-text-muted text-sm">[ ilmoitus on suljettu ]</span>
+          <% } %>
+        <% } %>
+      <% } else { %>
+        <p class="text-text-muted text-sm">
+          <a href="/auth/login" class="text-primary hover:text-secondary">&gt; Kirjaudu</a> liittyäksesi mukaan
+        </p>
+      <% } %>
+    </div>
+
+    <!-- Join Requests (only visible to creator) -->
+    <% if (isCreator && joinRequests.length > 0) { %>
+      <hr class="border-t border-border my-4">
+
+      <div class="mt-6">
+        <h3 class="font-bold mb-4">osallistumispyynnöt (<%= joinRequests.length %>):</h3>
+
+        <div class="space-y-3">
+          <% joinRequests.forEach(function(request) { %>
+            <div class="border-2 border-border p-3 bg-white">
+              <div class="flex justify-between items-start mb-2">
+                <div>
+                  <a href="/profile/<%= request.requester_id %>" class="font-bold text-primary hover:text-secondary">
+                    &lt;<%= request.requester_nickname || request.requester_username || 'user_' + request.requester_id %>&gt;
+                  </a>
+                  <% if (request.requester_age) { %>
+                    <span class="text-xs text-text-muted ml-2"><%= request.requester_age %> v</span>
+                  <% } %>
+                  <% if (request.requester_genre) { %>
+                    <span class="text-xs text-text-muted">| <%= request.requester_genre %></span>
+                  <% } %>
+                </div>
+                <span class="<%=
+                  request.status === 'pending' ? 'border border-secondary text-secondary' :
+                  request.status === 'accepted' ? 'border border-success text-success' :
+                  'border border-primary text-primary'
+                %> px-2 py-1 text-xs font-bold">
+                  [<%= request.status === 'pending' ? 'ODOTTAA' : request.status === 'accepted' ? 'HYVÄKSYTTY' : 'HYLÄTTY' %>]
+                </span>
+              </div>
+
+              <% if (request.recognition_info) { %>
+                <p class="text-sm text-text-muted mb-1">
+                  <span class="font-bold">Mistä tunnistaa:</span> <%= request.recognition_info %>
+                </p>
+              <% } %>
+
+              <% if (request.intro_message) { %>
+                <p class="text-sm text-text-muted mb-2">
+                  <span class="font-bold">Viesti:</span> <%= request.intro_message %>
+                </p>
+              <% } %>
+
+              <% if (request.status === 'pending') { %>
+                <div class="flex gap-2 mt-3">
+                  <a href="/join-requests/<%= request.id %>/accept" class="text-success hover:underline text-sm">
+                    [ hyväksy ]
+                  </a>
+                  <span class="text-border">|</span>
+                  <a href="/join-requests/<%= request.id %>/reject" class="text-primary hover:underline text-sm">
+                    [ hylkää ]
+                  </a>
+                </div>
+              <% } else if (request.status === 'accepted') { %>
+                <div class="mt-3">
+                  <a href="/messages/<%= request.id %>" class="text-primary hover:text-secondary text-sm">
+                    [ näytä viestit ]
+                  </a>
+                </div>
+              <% } %>
+
+              <% if (request.response_message) { %>
+                <p class="text-xs text-text-muted mt-2 pl-3 border-l-2 border-border">
+                  <span class="font-bold">Sinun vastauksesi:</span> <%= request.response_message %>
+                </p>
+              <% } %>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</div>

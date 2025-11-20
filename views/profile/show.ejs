@@ -1,0 +1,46 @@
+<% layout('layouts/main') %>
+
+<div class="max-w-2xl mx-auto">
+  <div class="box-terminal">
+    <h2 class="text-xl font-bold mb-6">&gt; profiili: <%= profileUser.nickname || 'user_' + profileUser.id %></h2>
+
+    <div class="space-y-3 text-sm">
+      <% if (profileUser.nickname) { %>
+      <div>
+        <span class="text-text-muted">nimimerkki:</span>
+        <span class="ml-2"><%= profileUser.nickname %></span>
+      </div>
+      <% } %>
+
+      <% if (profileUser.age) { %>
+      <div>
+        <span class="text-text-muted">ikä:</span>
+        <span class="ml-2"><%= profileUser.age %></span>
+      </div>
+      <% } %>
+
+      <% if (profileUser.genre) { %>
+      <div>
+        <span class="text-text-muted">sukupuoli:</span>
+        <span class="ml-2"><%= profileUser.genre %></span>
+      </div>
+      <% } %>
+
+      <% if (profileUser.about_me) { %>
+      <div class="pt-2">
+        <div class="text-text-muted mb-1">tietoa minusta:</div>
+        <div class="border-l-2 border-border pl-3 whitespace-pre-wrap"><%= profileUser.about_me %></div>
+      </div>
+      <% } %>
+
+      <div class="pt-2">
+        <span class="text-text-muted">jäsen alkaen:</span>
+        <span class="ml-2"><%= new Date(profileUser.created_at).toLocaleDateString('fi-FI') %></span>
+      </div>
+    </div>
+
+    <div class="mt-6">
+      <a href="javascript:history.back()" class="btn-secondary text-sm">[ takaisin ]</a>
+    </div>
+  </div>
+</div>

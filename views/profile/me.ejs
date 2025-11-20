@@ -1,0 +1,56 @@
+<% layout('layouts/main') %>
+
+<div class="max-w-2xl mx-auto">
+  <div class="box-terminal">
+    <div class="flex justify-between items-start mb-6">
+      <h2 class="text-xl font-bold">&gt; oma profiili</h2>
+      <a href="/profile/edit" class="btn-secondary text-sm">[ muokkaa ]</a>
+    </div>
+
+    <div class="space-y-3 text-sm">
+      <div>
+        <span class="text-text-muted">käyttäjätunnus:</span>
+        <span class="ml-2"><%= user.username %></span>
+      </div>
+
+      <% if (user.nickname) { %>
+      <div>
+        <span class="text-text-muted">nimimerkki:</span>
+        <span class="ml-2"><%= user.nickname %></span>
+      </div>
+      <% } %>
+
+      <% if (user.age) { %>
+      <div>
+        <span class="text-text-muted">ikä:</span>
+        <span class="ml-2"><%= user.age %></span>
+      </div>
+      <% } %>
+
+      <% if (user.genre) { %>
+      <div>
+        <span class="text-text-muted">sukupuoli:</span>
+        <span class="ml-2"><%= user.genre %></span>
+      </div>
+      <% } %>
+
+      <% if (user.about_me) { %>
+      <div class="pt-2">
+        <div class="text-text-muted mb-1">tietoa minusta:</div>
+        <div class="border-l-2 border-border pl-3 whitespace-pre-wrap"><%= user.about_me %></div>
+      </div>
+      <% } %>
+
+      <div class="pt-2">
+        <span class="text-text-muted">jäsen alkaen:</span>
+        <span class="ml-2"><%= new Date(user.created_at).toLocaleDateString('fi-FI') %></span>
+      </div>
+    </div>
+
+    <% if (!user.nickname && !user.age && !user.genre && !user.about_me) { %>
+    <div class="mt-6 p-4 border border-border bg-bg text-text-muted text-sm">
+      ! Profiilisi on tyhjä. Lisää tietoja, jotta muut tietävät sinusta enemmän!
+    </div>
+    <% } %>
+  </div>
+</div>

@@ -153,6 +153,7 @@ router.get('/:id', optionalAuth, (req: Request, res: Response) => {
 
   // Get join requests if user is the creator
   let joinRequests: any[] = [];
+  let requestMessages: any = {};
   if (req.session.userId && req.session.userId === post.user_id) {
     joinRequests = db.prepare(`
       SELECT
@@ -166,15 +167,45 @@ router.get('/:id', optionalAuth, (req: Request, res: Response) => {
       WHERE join_requests.post_id = ?
       ORDER BY join_requests.created_at DESC
     `).all(postId);
+
+    // Fetch messages for all join requests
+    joinRequests.forEach((request: any) => {
+      const messages = db.prepare(`
+        SELECT
+          messages.*,
+          users.nickname as sender_nickname,
+          users.username as sender_username
+        FROM messages
+        LEFT JOIN users ON messages.sender_id = users.id
+        WHERE messages.join_request_id = ?
+        ORDER BY messages.created_at ASC
+      `).all(request.id);
+      requestMessages[request.id] = messages;
+    });
   }
 
   // Check if current user has already requested to join
-  let userJoinRequest = null;
+  let userJoinRequest: any = null;
+  let userMessages: any[] = [];
   if (req.session.userId) {
     userJoinRequest = db.prepare(`
       SELECT * FROM join_requests
       WHERE post_id = ? AND requester_id = ?
     `).get(postId, req.session.userId);
+
+    // Fetch messages for user's own join request
+    if (userJoinRequest) {
+      userMessages = db.prepare(`
+        SELECT
+          messages.*,
+          users.nickname as sender_nickname,
+          users.username as sender_username
+        FROM messages
+        LEFT JOIN users ON messages.sender_id = users.id
+        WHERE messages.join_request_id = ?
+        ORDER BY messages.created_at ASC
+      `).all(userJoinRequest.id);
+    }
   }
 
   const isCreator = req.session.userId === post.user_id;
@@ -183,7 +214,9 @@ router.get('/:id', optionalAuth, (req: Request, res: Response) => {
     title: post.title,
     post,
     joinRequests,
+    requestMessages,
     userJoinRequest,
+    userMessages,
     isCreator,
   });
 });

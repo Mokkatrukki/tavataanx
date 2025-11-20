@@ -25,36 +25,22 @@
     <% } %>
 
     <p class="text-sm text-text-muted mb-4">
-      Lähetä pyyntö ilmoituksen tekijälle. Kerro lyhyesti itsestäsi ja miten sinut tunnistaa.
+      Lähetä viesti ilmoituksen tekijälle.
     </p>
 
     <form action="/posts/<%= post.id %>/join" method="POST" class="space-y-4">
       <div>
-        <label for="recognition_info" class="block text-sm mb-1">minut tunnistaa tästä: *</label>
+        <label for="message" class="block text-sm mb-1">viestisi: *</label>
         <textarea
-          id="recognition_info"
-          name="recognition_info"
-          required
-          rows="2"
-          maxlength="200"
-          class="w-full bg-white"
-          placeholder="esim. Minulla on punainen takki ja mustat lasit"
-        ><%= typeof formData !== 'undefined' ? formData.recognition_info : '' %></textarea>
-        <p class="text-xs text-text-muted mt-1">max 200 merkkiä</p>
-      </div>
-
-      <div>
-        <label for="intro_message" class="block text-sm mb-1">olisin kiinnostunut, olen tälläinen: *</label>
-        <textarea
-          id="intro_message"
-          name="intro_message"
+          id="message"
+          name="message"
           required
           rows="4"
-          maxlength="500"
+          maxlength="1000"
           class="w-full bg-white"
-          placeholder="Kerro lyhyesti miksi haluaisit osallistua..."
-        ><%= typeof formData !== 'undefined' ? formData.intro_message : '' %></textarea>
-        <p class="text-xs text-text-muted mt-1">max 500 merkkiä</p>
+          placeholder="esim. Hei! Haluaisin liittyä mukaan, olen 25v ja tykkään scifistä..."
+        ><%= typeof formData !== 'undefined' ? formData.message : '' %></textarea>
+        <p class="text-xs text-text-muted mt-1">max 1000 merkkiä</p>
       </div>
 
       <div class="flex gap-2 pt-4">

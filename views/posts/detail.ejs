@@ -105,13 +105,20 @@
       <hr class="border-t border-border my-4">
       <div class="mt-6">
         <h3 class="font-bold mb-4">&gt; osallistumispyynnöt (<%= joinRequests.length %>)</h3>
-        <div class="space-y-6">
-          <% joinRequests.forEach(function(request) { %>
-            <div class="border-2 border-border p-4 bg-white" id="request-<%= request.id %>">
-              <div class="flex justify-between items-center mb-3 pb-2 border-b border-border">
-                <a href="/profile/<%= request.requester_id %>" class="font-bold text-primary hover:text-secondary">
-                  &lt;<%= request.requester_nickname || request.requester_username || 'user' %>&gt;
-                </a>
+        <div class="space-y-2">
+          <% joinRequests.forEach(function(request, index) { %>
+            <div class="border-2 border-border bg-white" id="request-<%= request.id %>">
+              <!-- Clickable header -->
+              <div class="flex justify-between items-center p-3 cursor-pointer hover:bg-bg-alt" onclick="toggleRequest('<%= request.id %>')">
+                <div class="flex items-center gap-3">
+                  <span class="text-base font-bold transition-transform" id="arrow-<%= request.id %>" style="<%= index === 0 && request.status === 'pending' ? 'transform: rotate(90deg)' : '' %>">▶</span>
+                  <a href="/profile/<%= request.requester_id %>" class="font-bold text-primary hover:text-secondary" onclick="event.stopPropagation()">
+                    &lt;<%= request.requester_nickname || request.requester_username || 'user' %>&gt;
+                  </a>
+                  <% if (requestMessages[request.id] && requestMessages[request.id].length > 0) { %>
+                    <span class="text-xs text-text-muted">(<%= requestMessages[request.id].length %> viestia)</span>
+                  <% } %>
+                </div>
                 <span class="<%=
                   request.status === 'pending' ? 'border border-secondary text-secondary' :
                   request.status === 'accepted' ? 'border border-success text-success' :
@@ -121,7 +128,9 @@
                 </span>
               </div>
 
-              <!-- Messages -->
+              <!-- Collapsible content -->
+              <div id="content-<%= request.id %>" class="<%= index === 0 && request.status === 'pending' ? '' : 'hidden' %> px-4 pb-4">
+                <!-- Messages -->
               <div class="space-y-2 mb-3 min-h-[100px] max-h-96 overflow-y-auto">
                 <% if (requestMessages[request.id] && requestMessages[request.id].length > 0) { %>
                   <% requestMessages[request.id].forEach(function(msg) { %>
@@ -164,6 +173,7 @@
                   </form>
                 </div>
               <% } %>
+              </div>
             </div>
           <% }); %>
         </div>
@@ -224,3 +234,32 @@
     <% } %>
   </div>
 </div>
+
+<% if (isCreator && joinRequests.length > 1) { %>
+<script>
+function toggleRequest(requestId) {
+  const content = document.getElementById('content-' + requestId);
+  const arrow = document.getElementById('arrow-' + requestId);
+  const isHidden = content.classList.contains('hidden');
+
+  // Close all other requests
+  <% joinRequests.forEach(function(req) { %>
+    const otherContent = document.getElementById('content-<%= req.id %>');
+    const otherArrow = document.getElementById('arrow-<%= req.id %>');
+    if (otherContent && otherContent !== content) {
+      otherContent.classList.add('hidden');
+      otherArrow.style.transform = '';
+    }
+  <% }); %>
+
+  // Toggle current request
+  if (isHidden) {
+    content.classList.remove('hidden');
+    arrow.style.transform = 'rotate(90deg)';
+  } else {
+    content.classList.add('hidden');
+    arrow.style.transform = '';
+  }
+}
+</script>
+<% } %>

@@ -10,7 +10,7 @@ router.get('/posts/:postId/join', requireAuth, (req: Request, res: Response) => 
   const postId = req.params.postId;
 
   // Get post details
-  const post = db.prepare(`
+  const post: any = db.prepare(`
     SELECT posts.*, users.nickname as creator_nickname
     FROM posts
     LEFT JOIN users ON posts.user_id = users.id
@@ -70,7 +70,7 @@ router.post('/posts/:postId/join', requireAuth, (req: Request, res: Response) =>
   }
 
   // Get post to verify it exists and is open
-  const post = db.prepare('SELECT * FROM posts WHERE id = ?').get(postId);
+  const post: any = db.prepare('SELECT * FROM posts WHERE id = ?').get(postId);
 
   if (!post) {
     return res.status(404).send('Post not found');
@@ -129,7 +129,7 @@ router.get('/join-requests/:id/accept', requireAuth, (req: Request, res: Respons
   const requestId = req.params.id;
 
   // Get join request with post and requester info
-  const joinRequest = db.prepare(`
+  const joinRequest: any = db.prepare(`
     SELECT
       join_requests.*,
       posts.title as post_title,
@@ -172,7 +172,7 @@ router.post('/join-requests/:id/accept', requireAuth, (req: Request, res: Respon
 
   // Validate required fields
   if (!response_message || !recognition_info) {
-    const joinRequest = db.prepare(`
+    const joinRequest: any = db.prepare(`
       SELECT
         join_requests.*,
         posts.title as post_title,
@@ -197,7 +197,7 @@ router.post('/join-requests/:id/accept', requireAuth, (req: Request, res: Respon
   }
 
   // Get join request
-  const joinRequest = db.prepare(`
+  const joinRequest: any = db.prepare(`
     SELECT join_requests.*, posts.user_id as post_creator_id
     FROM join_requests
     LEFT JOIN posts ON join_requests.post_id = posts.id
@@ -270,7 +270,7 @@ router.get('/join-requests/:id/reject', requireAuth, (req: Request, res: Respons
   const requestId = req.params.id;
 
   // Get join request with post and requester info
-  const joinRequest = db.prepare(`
+  const joinRequest: any = db.prepare(`
     SELECT
       join_requests.*,
       posts.title as post_title,
@@ -310,7 +310,7 @@ router.post('/join-requests/:id/reject', requireAuth, (req: Request, res: Respon
 
   // Validate required field
   if (!response_message) {
-    const joinRequest = db.prepare(`
+    const joinRequest: any = db.prepare(`
       SELECT
         join_requests.*,
         posts.title as post_title,
@@ -332,7 +332,7 @@ router.post('/join-requests/:id/reject', requireAuth, (req: Request, res: Respon
   }
 
   // Get join request
-  const joinRequest = db.prepare(`
+  const joinRequest: any = db.prepare(`
     SELECT join_requests.*, posts.user_id as post_creator_id
     FROM join_requests
     LEFT JOIN posts ON join_requests.post_id = posts.id

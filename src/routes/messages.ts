@@ -10,7 +10,7 @@ router.get('/:joinRequestId', requireAuth, (req: Request, res: Response) => {
   const joinRequestId = req.params.joinRequestId;
 
   // Get join request with post and user details
-  const joinRequest = db.prepare(`
+  const joinRequest: any = db.prepare(`
     SELECT
       join_requests.*,
       posts.id as post_id,
@@ -81,7 +81,7 @@ router.post('/:joinRequestId', requireAuth, (req: Request, res: Response) => {
   }
 
   // Get join request to verify access
-  const joinRequest = db.prepare(`
+  const joinRequest: any = db.prepare(`
     SELECT
       join_requests.*,
       posts.user_id as post_creator_id

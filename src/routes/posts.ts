@@ -134,7 +134,7 @@ router.get('/:id', optionalAuth, (req: Request, res: Response) => {
   const postId = req.params.id;
 
   // Get post with creator info
-  const post = db.prepare(`
+  const post: any = db.prepare(`
     SELECT
       posts.*,
       users.nickname as creator_nickname,
@@ -152,7 +152,7 @@ router.get('/:id', optionalAuth, (req: Request, res: Response) => {
   }
 
   // Get join requests if user is the creator
-  let joinRequests = [];
+  let joinRequests: any[] = [];
   if (req.session.userId && req.session.userId === post.user_id) {
     joinRequests = db.prepare(`
       SELECT
@@ -193,7 +193,7 @@ router.post('/:id/close', requireAuth, (req: Request, res: Response) => {
   const postId = req.params.id;
 
   // Get post
-  const post = db.prepare('SELECT * FROM posts WHERE id = ?').get(postId);
+  const post: any = db.prepare('SELECT * FROM posts WHERE id = ?').get(postId);
 
   if (!post) {
     return res.status(404).send('Post not found');

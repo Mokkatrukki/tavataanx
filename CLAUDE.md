@@ -67,18 +67,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Genre/Category: **elokuva, urheilu, hengailu, syöminen, pelit, muu**
 - Public place/address (e.g., "Elokuvateatteri Star, Oulu")
 - City (manual selection from predefined list - POC: free text, Future: dropdown)
-- Date/time of activity
+- Date/time of activity (must be within today and 7 days ahead)
 - Description: e.g., "Katsomaan yhdessä Terminaattori 2 elokuva"
 
-**Optional Fields:**
-- "Mistä minut tunnistaa" (how to recognize me)
+**Date/Time Constraints:**
+- Date must be between today and 7 days in the future
+- Time uses 24-hour Finnish format
+- Dates displayed in Finnish format (DD.MM.YYYY)
 
 **Flow:**
 1. User fills out post form
-2. Post goes live immediately (validation added in future)
+2. Post goes live immediately (validated: date range, required fields)
 3. Post appears in city-filtered list view
 4. Unlimited people can request to join
 5. Creator manually closes post when satisfied
+6. "Mistä minut tunnistaa" (recognition info) is provided by creator when accepting join requests, not during post creation
 
 ### 3. Post Discovery (List View)
 **Default View:**
@@ -175,7 +178,7 @@ city (varchar) - for filtering posts
 ```
 id (UUID, primary key)
 user_id (UUID, foreign key -> users)
-category (enum: elokuva, urheilu, hengailu, syöminen, muu)
+category (enum: elokuva, urheilu, hengailu, syöminen, pelit, muu)
 title (varchar)
 description (text)
 place_name (varchar) - e.g., "Elokuvateatteri Star"
@@ -183,9 +186,9 @@ address (text)
 city (varchar) - extracted from address
 latitude (decimal)
 longitude (decimal)
-activity_datetime (timestamp) - when activity happens
+activity_datetime (timestamp) - when activity happens (must be within 7 days)
 max_participants (integer, nullable) - null = unlimited
-recognition_info (text) - "Mistä minut tunnistaa"
+recognition_info (text, optional) - "Mistä minut tunnistaa" - provided when accepting join requests
 status (enum: open, closed, completed, cancelled)
 created_at (timestamp)
 updated_at (timestamp)

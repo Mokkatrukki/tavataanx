@@ -58,14 +58,13 @@ router.post('/new', requireAuth, (req: Request, res: Response) => {
     city,
     activity_date,
     activity_time,
-    recognition_info,
   } = req.body;
 
   // Validate required fields
   if (!category || !title || !description || !place_name || !city || !activity_date || !activity_time) {
     return res.render('posts/new', {
       title: 'Create Post',
-      error: 'All required fields must be filled',
+      error: 'Kaikki pakolliset kentät täytyy täyttää',
       formData: req.body,
     });
   }
@@ -75,7 +74,22 @@ router.post('/new', requireAuth, (req: Request, res: Response) => {
   if (!validCategories.includes(category)) {
     return res.render('posts/new', {
       title: 'Create Post',
-      error: 'Invalid category',
+      error: 'Virheellinen kategoria',
+      formData: req.body,
+    });
+  }
+
+  // Validate date range (today to 7 days ahead)
+  const activityDate = new Date(activity_date);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const oneWeekFromNow = new Date(today);
+  oneWeekFromNow.setDate(today.getDate() + 7);
+
+  if (activityDate < today || activityDate > oneWeekFromNow) {
+    return res.render('posts/new', {
+      title: 'Create Post',
+      error: 'Päivämäärän täytyy olla tänään ja viikon sisällä',
       formData: req.body,
     });
   }
@@ -88,13 +102,12 @@ router.post('/new', requireAuth, (req: Request, res: Response) => {
   const sanitizedDescription = sanitizeInput(description, 1000);
   const sanitizedPlaceName = sanitizeInput(place_name, 100);
   const sanitizedCity = sanitizeInput(city, 50);
-  const sanitizedRecognitionInfo = recognition_info ? sanitizeInput(recognition_info, 200) : null;
 
-  // Insert post
+  // Insert post (recognition_info will be provided when accepting join requests)
   try {
     const result = db.prepare(`
-      INSERT INTO posts (user_id, category, title, description, place_name, city, activity_datetime, recognition_info)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO posts (user_id, category, title, description, place_name, city, activity_datetime)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
     `).run(
       req.session.userId,
       category,
@@ -102,8 +115,7 @@ router.post('/new', requireAuth, (req: Request, res: Response) => {
       sanitizedDescription,
       sanitizedPlaceName,
       sanitizedCity,
-      activityDatetime,
-      sanitizedRecognitionInfo
+      activityDatetime
     );
 
     res.redirect(`/posts/${result.lastInsertRowid}`);
@@ -111,7 +123,7 @@ router.post('/new', requireAuth, (req: Request, res: Response) => {
     console.error('Post creation error:', error);
     res.render('posts/new', {
       title: 'Create Post',
-      error: 'An error occurred while creating the post',
+      error: 'Virhe ilmoituksen luomisessa',
       formData: req.body,
     });
   }

@@ -1,0 +1,70 @@
+<% layout('layouts/main') %>
+
+<div class="max-w-2xl mx-auto">
+  <div class="mb-4">
+    <a href="/posts/<%= post.id %>" class="text-primary hover:text-secondary text-sm">&lt; takaisin ilmoitukseen</a>
+  </div>
+
+  <div class="box-terminal">
+    <h2 class="text-xl font-bold mb-4">&gt; liity mukaan</h2>
+
+    <!-- Post info -->
+    <div class="border-2 border-border p-3 mb-4 bg-bg-alt">
+      <div class="font-bold mb-2">[<%= post.category.toUpperCase() %>] <%= post.title %></div>
+      <div class="text-sm text-text-muted">@ <%= post.place_name %>, <%= post.city %></div>
+      <div class="text-sm text-text-muted">
+        ! <%= new Date(post.activity_datetime).toLocaleDateString('fi-FI') %>
+        klo <%= new Date(post.activity_datetime).toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' }) %>
+      </div>
+    </div>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="border-2 border-primary bg-white p-3 mb-4 text-primary text-sm">
+        ! <%= error %>
+      </div>
+    <% } %>
+
+    <p class="text-sm text-text-muted mb-4">
+      Lähetä pyyntö ilmoituksen tekijälle. Kerro lyhyesti itsestäsi ja miten sinut tunnistaa.
+    </p>
+
+    <form action="/posts/<%= post.id %>/join" method="POST" class="space-y-4">
+      <div>
+        <label for="recognition_info" class="block text-sm mb-1">minut tunnistaa tästä: *</label>
+        <textarea
+          id="recognition_info"
+          name="recognition_info"
+          required
+          rows="2"
+          maxlength="200"
+          class="w-full bg-white"
+          placeholder="esim. Minulla on punainen takki ja mustat lasit"
+        ><%= typeof formData !== 'undefined' ? formData.recognition_info : '' %></textarea>
+        <p class="text-xs text-text-muted mt-1">max 200 merkkiä</p>
+      </div>
+
+      <div>
+        <label for="intro_message" class="block text-sm mb-1">olisin kiinnostunut, olen tälläinen: *</label>
+        <textarea
+          id="intro_message"
+          name="intro_message"
+          required
+          rows="4"
+          maxlength="500"
+          class="w-full bg-white"
+          placeholder="Kerro lyhyesti miksi haluaisit osallistua..."
+        ><%= typeof formData !== 'undefined' ? formData.intro_message : '' %></textarea>
+        <p class="text-xs text-text-muted mt-1">max 500 merkkiä</p>
+      </div>
+
+      <div class="flex gap-2 pt-4">
+        <button type="submit" class="btn-primary">
+          [ LÄHETÄ PYYNTÖ ]
+        </button>
+        <a href="/posts/<%= post.id %>" class="btn-secondary">
+          [ peruuta ]
+        </a>
+      </div>
+    </form>
+  </div>
+</div>

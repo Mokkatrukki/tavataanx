@@ -209,6 +209,17 @@ updated_at (timestamp)
 UNIQUE constraint on (post_id, requester_id) - can't request twice
 ```
 
+### Messages Table
+```
+id (primary key)
+join_request_id (foreign key -> join_requests) - ties message to specific post interaction
+sender_id (foreign key -> users) - who sent this message
+message_text (text)
+created_at (timestamp)
+
+Messages are post-specific: same 2 users can have separate threads in different posts
+```
+
 ### Future Tables (Discuss Later)
 - **Reports** - for safety/moderation
 - **Blocks** - users blocking each other
@@ -246,20 +257,18 @@ npm run db:seed      # Seed with test data (development only)
 - ✓ Decided on core features and scope
 - ✓ Determined what's NOT in POC
 
-### Phase 2: POC Development (IN PROGRESS)
+### Phase 2: POC Development ✓ COMPLETED
 **Completed:**
 - ✓ Set up project structure (Express + Vite + TypeScript + EJS)
-- ✓ Create database schema and migrations
+- ✓ Create database schema and migrations (including messages table)
 - ✓ Implement authentication (username/password + sessions)
 - ✓ Build profile views (view, edit)
 - ✓ Build post creation and list views
 - ✓ Build single post detail view with join requests display
 - ✓ All UI translated to Finnish
-
-**Next Steps:**
-- Join Request System (create, accept/reject)
-- Messaging between creator and accepted participants
-- Post closing functionality
+- ✓ Join Request System (create, accept/reject with response messages)
+- ✓ Post-specific messaging between creator and accepted participants
+- ✓ Post closing functionality
 
 ### Phase 3: Future Enhancements
 - Migrate to PostgreSQL
@@ -286,12 +295,13 @@ npm run db:seed      # Seed with test data (development only)
 3. ✅ Create post (category, place, city, datetime, description) - DONE
 4. ✅ List posts (all categories, newest first, city-filtered) - DONE
 5. ✅ View post details + creator profile (login required) - DONE
-6. ⏳ Request to join post - IN PROGRESS
-7. ⏳ Creator reviews and accepts/rejects requests - TODO
-8. ⏳ Simple message thread between creator and accepted participants - TODO
-9. ⏳ Creator can manually close posts - TODO
+6. ✅ Request to join post - DONE
+7. ✅ Creator reviews and accepts/rejects requests - DONE
+8. ✅ Simple post-specific message thread between creator and accepted participants - DONE
+9. ✅ Creator can manually close posts - DONE
 
 **Explicitly NOT in POC (Future):**
+- Mailbox/notification system for new messages
 - Profile images
 - Email/password authentication
 - "Menneet" (past posts) view

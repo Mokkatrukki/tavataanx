@@ -1,0 +1,85 @@
+<% layout('layouts/main') %>
+
+<div class="max-w-3xl mx-auto">
+  <div class="mb-4">
+    <a href="/posts/<%= joinRequest.post_id %>" class="text-primary hover:text-secondary text-sm">&lt; takaisin ilmoitukseen</a>
+  </div>
+
+  <!-- Post info header -->
+  <div class="box-terminal mb-6">
+    <h2 class="text-lg font-bold mb-3">&gt; viestit ilmoituksesta</h2>
+    <div class="border-2 border-border p-3 bg-bg-alt">
+      <div class="font-bold mb-1">[<%= joinRequest.post_category.toUpperCase() %>] <%= joinRequest.post_title %></div>
+      <div class="text-sm text-text-muted">@ <%= joinRequest.post_place_name %>, <%= joinRequest.post_city %></div>
+      <div class="text-sm text-text-muted">
+        ! <%= new Date(joinRequest.post_datetime).toLocaleDateString('fi-FI') %>
+        klo <%= new Date(joinRequest.post_datetime).toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' }) %>
+      </div>
+    </div>
+
+    <div class="mt-3 text-sm">
+      <div class="flex gap-2">
+        <span class="text-text-muted">Osallistujat:</span>
+        <span class="text-text">
+          &lt;<%= joinRequest.creator_nickname || joinRequest.creator_username || 'creator' %>&gt;
+          <span class="text-border mx-1">&amp;</span>
+          &lt;<%= joinRequest.requester_nickname || joinRequest.requester_username || 'requester' %>&gt;
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Messages thread -->
+  <div class="box-terminal mb-6">
+    <h3 class="font-bold mb-4 text-sm">&gt; viestiketju</h3>
+
+    <% if (messages.length === 0) { %>
+      <div class="text-center text-text-muted text-sm py-6">
+        <p>Ei viestejä. Aloita keskustelu!</p>
+      </div>
+    <% } else { %>
+      <div class="space-y-3">
+        <% messages.forEach(function(message) { %>
+          <div class="<%= message.sender_id === user.userId ? 'ml-6' : 'mr-6' %>">
+            <div class="border-2 <%= message.sender_id === user.userId ? 'border-secondary bg-bg-alt' : 'border-border bg-white' %> p-3">
+              <div class="flex justify-between items-start mb-2">
+                <span class="font-bold text-sm <%= message.sender_id === user.userId ? 'text-secondary' : 'text-primary' %>">
+                  &lt;<%= message.sender_nickname || message.sender_username || 'user_' + message.sender_id %>&gt;
+                </span>
+                <span class="text-xs text-text-muted">
+                  <%= new Date(message.created_at).toLocaleDateString('fi-FI') %>
+                  <%= new Date(message.created_at).toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' }) %>
+                </span>
+              </div>
+              <p class="text-sm text-text whitespace-pre-wrap"><%= message.message_text %></p>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Send message form -->
+  <div class="box-terminal">
+    <h3 class="font-bold mb-3 text-sm">&gt; lähetä viesti</h3>
+    <form action="/messages/<%= joinRequest.id %>" method="POST" class="space-y-3">
+      <div>
+        <textarea
+          name="message_text"
+          required
+          rows="3"
+          maxlength="1000"
+          class="w-full bg-white"
+          placeholder="Kirjoita viestisi tähän..."
+        ></textarea>
+        <p class="text-xs text-text-muted mt-1">max 1000 merkkiä</p>
+      </div>
+
+      <div>
+        <button type="submit" class="btn-primary text-sm">
+          [ LÄHETÄ ]
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

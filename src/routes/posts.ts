@@ -188,4 +188,30 @@ router.get('/:id', optionalAuth, (req: Request, res: Response) => {
   });
 });
 
+// POST /posts/:id/close - Close a post
+router.post('/:id/close', requireAuth, (req: Request, res: Response) => {
+  const postId = req.params.id;
+
+  // Get post
+  const post = db.prepare('SELECT * FROM posts WHERE id = ?').get(postId);
+
+  if (!post) {
+    return res.status(404).send('Post not found');
+  }
+
+  // Verify user is the creator
+  if (post.user_id !== req.session.userId) {
+    return res.status(403).send('Unauthorized');
+  }
+
+  // Update post status to closed
+  try {
+    db.prepare('UPDATE posts SET status = ? WHERE id = ?').run('closed', postId);
+    res.redirect(`/posts/${postId}`);
+  } catch (error) {
+    console.error('Post close error:', error);
+    res.redirect(`/posts/${postId}`);
+  }
+});
+
 export default router;

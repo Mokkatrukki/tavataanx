@@ -9,8 +9,8 @@ import { optionalAuth } from './middleware/auth';
 import authRoutes from './routes/auth';
 import profileRoutes from './routes/profile';
 import postsRoutes from './routes/posts';
-// import joinRequestsRoutes from './routes/joinRequests';
-// import messagesRoutes from './routes/messages';
+import joinRequestsRoutes from './routes/joinRequests';
+import messagesRoutes from './routes/messages';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -55,8 +55,8 @@ app.use(optionalAuth);
 app.use('/', authRoutes);
 app.use('/profile', profileRoutes);
 app.use('/posts', postsRoutes);
-// app.use('/join-requests', joinRequestsRoutes);
-// app.use('/messages', messagesRoutes);
+app.use('/', joinRequestsRoutes);
+app.use('/messages', messagesRoutes);
 
 // Home page - redirect to posts
 app.get('/', (req, res) => {

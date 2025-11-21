@@ -25,6 +25,17 @@
       </div>
 
       <div>
+        <label for="city" class="block text-sm mb-1">kaupunki: *</label>
+        <select id="city" name="city" required class="w-full bg-white">
+          <option value="">- valitse kaupunki -</option>
+          <% cities.forEach(function(city) { %>
+            <option value="<%= city %>" <%= typeof formData !== 'undefined' && formData.city === city ? 'selected' : '' %>><%= city %></option>
+          <% }); %>
+        </select>
+        <p class="text-xs text-text-muted mt-1">Valitse ensin kaupunki paikkahakua varten</p>
+      </div>
+
+      <div>
         <label for="title" class="block text-sm mb-1">otsikko: *</label>
         <input
           type="text"
@@ -67,19 +78,9 @@
         <p class="text-xs text-text-muted mt-1">Vain julkiset paikat</p>
       </div>
 
-      <div>
-        <label for="city" class="block text-sm mb-1">kaupunki: *</label>
-        <input
-          type="text"
-          id="city"
-          name="city"
-          required
-          maxlength="50"
-          class="w-full bg-white"
-          placeholder="esim. Oulu"
-          value="<%= typeof formData !== 'undefined' ? formData.city : '' %>"
-        />
-      </div>
+      <!-- Hidden fields for coordinates (will be populated by location search) -->
+      <input type="hidden" id="latitude" name="latitude" value="<%= typeof formData !== 'undefined' ? formData.latitude : '' %>" />
+      <input type="hidden" id="longitude" name="longitude" value="<%= typeof formData !== 'undefined' ? formData.longitude : '' %>" />
 
       <div class="grid grid-cols-2 gap-4">
         <div>

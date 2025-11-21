@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import db from '../db/database';
 import { requireAuth, optionalAuth } from '../middleware/auth';
 import { sanitizeInput } from '../middleware/validation';
+import { getCityNames } from '../data/cities';
 
 const router = Router();
 
@@ -45,7 +46,10 @@ router.get('/', optionalAuth, (req: Request, res: Response) => {
 
 // GET /posts/new - Show create post form
 router.get('/new', requireAuth, (req: Request, res: Response) => {
-  res.render('posts/new', { title: 'Create Post' });
+  res.render('posts/new', {
+    title: 'Create Post',
+    cities: getCityNames()
+  });
 });
 
 // POST /posts/new - Create new post
@@ -58,6 +62,8 @@ router.post('/new', requireAuth, (req: Request, res: Response) => {
     city,
     activity_date,
     activity_time,
+    latitude,
+    longitude,
   } = req.body;
 
   // Validate required fields
@@ -66,6 +72,7 @@ router.post('/new', requireAuth, (req: Request, res: Response) => {
       title: 'Create Post',
       error: 'Kaikki pakolliset kentät täytyy täyttää',
       formData: req.body,
+      cities: getCityNames()
     });
   }
 
@@ -76,6 +83,7 @@ router.post('/new', requireAuth, (req: Request, res: Response) => {
       title: 'Create Post',
       error: 'Virheellinen kategoria',
       formData: req.body,
+      cities: getCityNames()
     });
   }
 
@@ -91,6 +99,7 @@ router.post('/new', requireAuth, (req: Request, res: Response) => {
       title: 'Create Post',
       error: 'Päivämäärän täytyy olla tänään ja viikon sisällä',
       formData: req.body,
+      cities: getCityNames()
     });
   }
 
@@ -103,11 +112,15 @@ router.post('/new', requireAuth, (req: Request, res: Response) => {
   const sanitizedPlaceName = sanitizeInput(place_name, 100);
   const sanitizedCity = sanitizeInput(city, 50);
 
+  // Parse coordinates (optional for now, will be added in Session 2)
+  const lat = latitude ? parseFloat(latitude) : null;
+  const lon = longitude ? parseFloat(longitude) : null;
+
   // Insert post (recognition_info will be provided when accepting join requests)
   try {
     const result = db.prepare(`
-      INSERT INTO posts (user_id, category, title, description, place_name, city, activity_datetime)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO posts (user_id, category, title, description, place_name, city, activity_datetime, latitude, longitude)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       req.session.userId,
       category,
@@ -115,7 +128,9 @@ router.post('/new', requireAuth, (req: Request, res: Response) => {
       sanitizedDescription,
       sanitizedPlaceName,
       sanitizedCity,
-      activityDatetime
+      activityDatetime,
+      lat,
+      lon
     );
 
     res.redirect(`/posts/${result.lastInsertRowid}`);
@@ -125,6 +140,7 @@ router.post('/new', requireAuth, (req: Request, res: Response) => {
       title: 'Create Post',
       error: 'Virhe ilmoituksen luomisessa',
       formData: req.body,
+      cities: getCityNames()
     });
   }
 });

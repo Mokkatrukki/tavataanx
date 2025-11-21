@@ -86,13 +86,11 @@ async function searchLocations(query, cityName) {
     }
 
     // Build Photon API URL with city bias
+    // Note: Photon API only supports lang: default, en, de, fr (not fi)
     const params = new URLSearchParams({
       q: query,
-      lang: 'fi',
-      countrycodes: 'fi',
       lat: cityCoords.lat,
       lon: cityCoords.lon,
-      location_bias_scale: '0.5',
       limit: '5'
     });
 

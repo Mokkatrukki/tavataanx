@@ -271,13 +271,50 @@ npm run db:seed      # Seed with test data (development only)
 - ✓ Post-specific messaging between creator and accepted participants
 - ✓ Post closing functionality
 
+### Phase 2.5: Post-POC Enhancements ✓ IN PROGRESS
+**UI/UX Improvements:**
+- ✓ Created comprehensive CSS source file with Tailwind `@layer` system (`/styles/main.css`)
+- ✓ Added reusable component classes (buttons, forms, status badges, messages, etc.)
+- ✓ Enhanced chat interface with IRC-style messaging layout
+- ✓ Improved mobile responsiveness:
+  - 44px minimum touch targets (iOS recommended)
+  - Disabled tap highlights for cleaner mobile feel
+  - Active state feedback on buttons
+  - Prevented zoom on input focus (16px font size)
+  - Full-width buttons on mobile
+- ✓ Updated all views to use consistent component classes
+- ✓ Better navigation spacing and mobile optimization
+
+**Location & Map Integration:**
+- ✓ Integrated Photon API (OpenStreetMap geocoding) for place search
+- ✓ Created autocomplete dropdown for location search (`/public/js/location-search.js`)
+- ✓ City-biased search results (lat/lon bias towards selected city)
+- ✓ Added Leaflet map integration with retro terminal styling
+- ✓ Map displays selected location on post creation
+- ✓ CSS styling for maps and autocomplete matching terminal aesthetic
+
+**Important Photon API Notes:**
+- **Supported languages:** `default`, `en`, `de`, `fr` (NOT `fi`)
+- **Valid parameters:** `q` (query), `lat`, `lon`, `limit`
+- **Invalid parameters:** `lang=fi`, `location_bias_scale`, `countrycodes` (will cause 400 error)
+- Finnish place names are returned even without `lang=fi` parameter
+- Location bias works automatically with `lat`/`lon` parameters
+
+**Files Added/Modified:**
+- `/styles/main.css` - Comprehensive CSS with components and mobile optimizations
+- `/public/js/location-search.js` - Photon API integration with autocomplete
+- `/views/posts/chat.ejs` - IRC-style chat interface
+- `/views/layouts/main.ejs` - Mobile-optimized navigation
+- All post views updated with component classes
+
 ### Phase 3: Future Enhancements
 - Migrate to PostgreSQL
 - Add "menneet" posts view
 - Profile images
-- City/location API
-- Public place validation
+- Public place validation (enhance current location search)
 - Safety features (reporting, blocking)
+- Real-time notifications for new messages
+- PWA features (offline support, push notifications)
 
 ## Key Safety Considerations
 

@@ -1,10 +1,15 @@
 /**
  * Location Search with Photon API
  * Provides autocomplete for place names with city-biased search
+ * Also displays map preview when location is selected
  */
 
 // City coordinates will be provided by the template
 let cityCoordinates = {};
+
+// Map instance and marker
+let locationMap = null;
+let locationMarker = null;
 
 /**
  * Initialize location search
@@ -178,8 +183,10 @@ function selectLocation(item) {
   placeInput.dataset.selectedValue = item.dataset.name;
 
   // Set coordinates
-  latInput.value = item.dataset.lat;
-  lonInput.value = item.dataset.lon;
+  const lat = parseFloat(item.dataset.lat);
+  const lon = parseFloat(item.dataset.lon);
+  latInput.value = lat;
+  lonInput.value = lon;
 
   // Hide dropdown
   hideDropdown();
@@ -190,11 +197,58 @@ function selectLocation(item) {
     placeInput.classList.remove('bg-success', 'bg-opacity-10');
   }, 1000);
 
+  // Show map with location
+  showMapPreview(lat, lon, item.dataset.name);
+
   console.log('Location selected:', {
     name: item.dataset.name,
-    lat: item.dataset.lat,
-    lon: item.dataset.lon
+    lat: lat,
+    lon: lon
   });
+}
+
+/**
+ * Show map preview with selected location
+ */
+function showMapPreview(lat, lon, placeName) {
+  const mapContainer = document.getElementById('map-preview-container');
+  const mapElement = document.getElementById('location-map');
+
+  if (!mapContainer || !mapElement) {
+    console.warn('Map elements not found');
+    return;
+  }
+
+  // Show map container
+  mapContainer.classList.remove('hidden');
+
+  // Initialize map if not already created
+  if (!locationMap) {
+    locationMap = L.map('location-map').setView([lat, lon], 15);
+
+    // Add OpenStreetMap tile layer with custom attribution
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap',
+      maxZoom: 19
+    }).addTo(locationMap);
+  } else {
+    // Map already exists, just update view
+    locationMap.setView([lat, lon], 15);
+  }
+
+  // Remove old marker if exists
+  if (locationMarker) {
+    locationMap.removeLayer(locationMarker);
+  }
+
+  // Add new marker with popup
+  locationMarker = L.marker([lat, lon]).addTo(locationMap);
+  locationMarker.bindPopup(`<strong>${placeName}</strong>`).openPopup();
+
+  // Fix map size issues (Leaflet needs this when container is revealed)
+  setTimeout(() => {
+    locationMap.invalidateSize();
+  }, 100);
 }
 
 /**
@@ -208,6 +262,18 @@ function clearCoordinates() {
   if (latInput) latInput.value = '';
   if (lonInput) lonInput.value = '';
   if (placeInput) placeInput.dataset.selectedValue = '';
+
+  // Hide map preview
+  const mapContainer = document.getElementById('map-preview-container');
+  if (mapContainer) {
+    mapContainer.classList.add('hidden');
+  }
+
+  // Remove marker if exists
+  if (locationMarker && locationMap) {
+    locationMap.removeLayer(locationMarker);
+    locationMarker = null;
+  }
 }
 
 /**

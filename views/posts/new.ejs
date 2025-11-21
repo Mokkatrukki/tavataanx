@@ -87,6 +87,13 @@
       <input type="hidden" id="latitude" name="latitude" value="<%= typeof formData !== 'undefined' ? formData.latitude : '' %>" />
       <input type="hidden" id="longitude" name="longitude" value="<%= typeof formData !== 'undefined' ? formData.longitude : '' %>" />
 
+      <!-- Map preview (shown when location is selected) -->
+      <div id="map-preview-container" class="hidden">
+        <label class="block text-sm mb-1">kartta-esikatselu:</label>
+        <div id="location-map" class="map-container"></div>
+        <p class="text-xs text-text-muted mt-1">Valittu sijainti näkyy kartalla</p>
+      </div>
+
       <div class="grid grid-cols-2 gap-4">
         <div>
           <label for="activity_date" class="block text-sm mb-1">päivämäärä: *</label>

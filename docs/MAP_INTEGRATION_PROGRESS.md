@@ -75,30 +75,144 @@ Adding location search (Photon API) and interactive maps (Leaflet.js) to the app
 
 ---
 
-## 📋 SESSION 3: Map on Post Creation Form (PENDING)
+## ✅ SESSION 3: Map on Post Creation Form (COMPLETED)
 
-### Goals:
-- Show map preview when location selected
-- Display marker at chosen location
-- Visual confirmation for user
+**Completed:** 2025-11-21
+
+### Changes:
+- ✅ Added map preview container to `views/posts/new.ejs`
+  - Hidden by default, shown when location selected
+  - Includes label and help text in Finnish
+- ✅ Updated `public/js/location-search.js` with map functionality:
+  - ✅ Added `locationMap` and `locationMarker` variables
+  - ✅ Created `showMapPreview(lat, lon, placeName)` function
+  - ✅ Initializes Leaflet map on first location selection
+  - ✅ Updates existing map when different location selected
+  - ✅ Adds marker with popup showing place name
+  - ✅ Map invalidation fix for proper sizing
+  - ✅ Updated `clearCoordinates()` to hide map and remove marker
+- ✅ Map integration uses OpenStreetMap tiles
+- ✅ Zoom level set to 15 (neighborhood level)
+- ✅ Marker popup automatically opens to show place name
+
+### Testing:
+- ✅ Build successful
+- ✅ Dev server running
+- Ready for browser testing
+
+### Key Features:
+- Map appears dynamically when user selects location
+- Visual confirmation of selected place
+- Popup shows place name for verification
+- Map updates seamlessly when selecting different locations
+- Map hidden when coordinates cleared (manual edit)
 
 ---
 
-## 📋 SESSION 4: Map on Post Detail Page (PENDING)
+## ✅ SESSION 4: Map on Post Detail Page (COMPLETED)
 
-### Goals:
-- Display single post location on map
-- Marker with popup showing place name
+**Completed:** 2025-11-21
+
+### Changes:
+- ✅ Added map container to `views/posts/detail.ejs`
+  - Conditional display: only shows if post has coordinates
+  - Finnish label: "sijainti kartalla"
+  - Positioned after post info, before description
+- ✅ Added inline JavaScript for map initialization
+  - Creates Leaflet map centered on post location
+  - Zoom level 15 (neighborhood view)
+  - OpenStreetMap tiles with minimal attribution
+  - Marker with popup showing place name
+  - Popup automatically opens on load
+  - Map sizing fix with `invalidateSize()`
+- ✅ Safe string escaping for place names with quotes
+
+### Testing:
+- ✅ Build successful
+- ✅ TypeScript compilation passed
+- Ready for browser testing
+
+### Key Features:
+- Map only displays for posts with coordinates
+- Single marker showing exact activity location
+- Place name displayed in popup
+- Matches terminal aesthetic with CSS
+- Mobile responsive (map-container class)
+- No user interaction required - just shows location
+
+### Notes:
+- Posts created before map integration (without coordinates) won't show map
+- New posts created with location search will show map automatically
 
 ---
 
-## 📋 SESSION 5: Map on Posts List (PENDING)
+## ✅ SESSION 5: Map on Posts List (COMPLETED)
 
-### Goals:
-- Toggle between list/map view
-- Show all posts as markers
-- Marker clustering
-- Category filtering on map
+**Completed:** 2025-11-21
+
+### Changes:
+
+#### 1. Added Leaflet.markercluster Library
+- ✅ Added to `views/layouts/main.ejs`
+- Includes CSS and JS for marker clustering
+- Version 1.5.3 from unpkg CDN
+
+#### 2. Updated Posts Index Template (`views/posts/index.ejs`)
+- ✅ Added view toggle buttons (lista/kartta) in header
+- ✅ Created map container with 500px height
+- ✅ Wrapped posts list in `list-view` div for toggling
+- ✅ Added comprehensive JavaScript for map functionality
+
+#### 3. Map Functionality Features
+- ✅ **View Toggle**: Switch between list and map view
+  - Buttons highlight active view
+  - Map initializes on first click (lazy loading)
+  - Map sizing fixes when switching views
+- ✅ **Posts Data**: JSON serialization of posts with coordinates
+- ✅ **Center Calculation**: Auto-centers map on average of all post locations
+- ✅ **Marker Clustering**: Groups nearby markers for better UX
+  - 50px cluster radius
+  - Spiderfy on max zoom
+  - Click to zoom to bounds
+- ✅ **Post Markers**: Each post displayed with:
+  - Category and title
+  - Place name
+  - Date and time
+  - Status badge (open/closed)
+  - Link to post detail page
+- ✅ **Category Filtering**: Live filtering on map view
+  - Updates markers when category filter changes
+  - Works seamlessly with existing filter dropdown
+  - Only shows posts matching selected category
+- ✅ **No Data Handling**: Shows friendly message when no coordinates available
+
+#### 4. CSS Styling (`styles/main.css`)
+- ✅ Added `.btn-secondary.active` state
+- Active buttons highlighted with primary color
+- Matches terminal aesthetic
+
+### Testing:
+- ✅ Build successful
+- ✅ CSS compiled correctly
+- Ready for browser testing
+
+### Key Features:
+- **List/Map Toggle**: Seamless switching between views
+- **Multiple Markers**: All posts with coordinates displayed
+- **Marker Clustering**: Prevents overlap, improves performance
+- **Interactive Popups**: Click markers to see post details
+- **Category Filter**: Real-time filtering on both list and map
+- **Auto-Centering**: Map centers on all visible posts
+- **Lazy Loading**: Map only initializes when user clicks "kartta"
+- **Mobile Responsive**: Toggle buttons adapt to screen size
+- **Terminal Aesthetic**: Popups use monospace font and color scheme
+
+### Technical Implementation:
+- **Data Flow**: Server renders posts → JSON serialization → Client-side map
+- **Clustering Config**: MaxClusterRadius: 50px, spiderfyOnMaxZoom, zoomToBoundsOnClick
+- **Filter Integration**: Listens to category select change events
+- **State Management**: Tracks current view, map instance, marker cluster
+- **Performance**: Lazy initialization, only creates map when needed
 
 ---
 

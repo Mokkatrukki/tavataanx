@@ -58,6 +58,14 @@
       </div>
     </div>
 
+    <!-- Location map (if coordinates available) -->
+    <% if (post.latitude && post.longitude) { %>
+      <div class="my-5">
+        <div class="text-sm text-text-muted mb-2">sijainti kartalla:</div>
+        <div id="post-location-map" class="map-container"></div>
+      </div>
+    <% } %>
+
     <hr class="border-t border-border my-5">
 
     <!-- Description -->
@@ -176,3 +184,35 @@
     <% } %>
   </div>
 </div>
+
+<% if (post.latitude && post.longitude) { %>
+<script>
+  // Initialize map for post location
+  (function() {
+    const mapElement = document.getElementById('post-location-map');
+    if (!mapElement) return;
+
+    const lat = <%= post.latitude %>;
+    const lon = <%= post.longitude %>;
+    const placeName = '<%= post.place_name.replace(/'/g, "\\'") %>';
+
+    // Create map centered on post location
+    const map = L.map('post-location-map').setView([lat, lon], 15);
+
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap',
+      maxZoom: 19
+    }).addTo(map);
+
+    // Add marker with place name popup
+    const marker = L.marker([lat, lon]).addTo(map);
+    marker.bindPopup('<strong>' + placeName + '</strong>').openPopup();
+
+    // Fix map sizing
+    setTimeout(function() {
+      map.invalidateSize();
+    }, 100);
+  })();
+</script>
+<% } %>

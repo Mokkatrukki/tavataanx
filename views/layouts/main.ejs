@@ -2,7 +2,7 @@
 <html lang="fi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title><%= typeof title !== 'undefined' ? title + ' - TavataanX' : 'TavataanX' %></title>
   <link rel="stylesheet" href="/css/main.css">
 </head>
@@ -10,43 +10,43 @@
   <div class="container-terminal">
     <!-- Navigation -->
     <% if (typeof user !== 'undefined' && user) { %>
-      <nav class="mb-8 pb-4 border-b-2 border-border">
-        <div class="flex flex-wrap items-center gap-2 text-sm">
-          <span class="font-bold text-primary">TAVATAANX</span>
-          <span class="text-border">|</span>
-          <a href="/posts" class="hover:text-secondary">&gt; ilmoitukset</a>
-          <span class="text-border">|</span>
-          <a href="/profile/me" class="hover:text-secondary">&gt; profiili</a>
-          <span class="text-border">|</span>
-          <span class="text-text-muted">&lt;<%= user.nickname || user.username %>&gt;</span>
-          <span class="text-border">|</span>
-          <form action="/logout" method="POST" class="inline">
-            <button type="submit" class="text-primary hover:text-secondary hover:underline">&gt; kirjaudu ulos</button>
+      <nav class="mb-6 sm:mb-8 pb-4 sm:pb-5 border-b-2 border-border">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+          <a href="/posts" class="font-bold text-primary text-sm sm:text-base hover:text-secondary">TAVATAANX</a>
+          <span class="text-border hidden sm:inline">|</span>
+          <a href="/posts" class="hover:text-secondary py-2">&gt; ilmoitukset</a>
+          <span class="text-border hidden sm:inline">|</span>
+          <a href="/profile/me" class="hover:text-secondary py-2">&gt; profiili</a>
+          <span class="text-border hidden sm:inline">|</span>
+          <span class="text-text-muted text-xs sm:text-sm">&lt;<%= user.nickname || user.username %>&gt;</span>
+          <span class="text-border hidden sm:inline">|</span>
+          <form action="/logout" method="POST" class="inline ml-auto sm:ml-0">
+            <button type="submit" class="text-primary hover:text-secondary hover:underline py-2">&gt; kirjaudu ulos</button>
           </form>
         </div>
       </nav>
     <% } else { %>
-      <nav class="mb-8 pb-4 border-b-2 border-border">
-        <div class="flex flex-wrap items-center gap-2 text-sm">
-          <span class="font-bold text-primary">TAVATAANX</span>
-          <span class="text-border">|</span>
-          <a href="/posts" class="hover:text-secondary">&gt; ilmoitukset</a>
-          <span class="text-border">|</span>
-          <a href="/login" class="hover:text-secondary">&gt; kirjaudu</a>
-          <span class="text-border">|</span>
-          <a href="/register" class="hover:text-secondary">&gt; rekisteröidy</a>
+      <nav class="mb-6 sm:mb-8 pb-4 sm:pb-5 border-b-2 border-border">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+          <a href="/posts" class="font-bold text-primary text-sm sm:text-base hover:text-secondary">TAVATAANX</a>
+          <span class="text-border hidden sm:inline">|</span>
+          <a href="/posts" class="hover:text-secondary py-2">&gt; ilmoitukset</a>
+          <span class="text-border hidden sm:inline">|</span>
+          <a href="/login" class="hover:text-secondary py-2">&gt; kirjaudu</a>
+          <span class="text-border hidden sm:inline">|</span>
+          <a href="/register" class="hover:text-secondary py-2">&gt; rekisteröidy</a>
         </div>
       </nav>
     <% } %>
 
     <!-- Flash messages -->
     <% if (typeof error !== 'undefined' && error) { %>
-      <div class="mb-4 p-3 border-2 border-primary bg-bg-alt text-primary">
+      <div class="mb-4 sm:mb-6 p-4 border-2 border-primary bg-bg-alt text-primary text-sm sm:text-base">
         ! <%= error %>
       </div>
     <% } %>
     <% if (typeof success !== 'undefined' && success) { %>
-      <div class="mb-4 p-3 border-2 border-success bg-bg-alt text-success">
+      <div class="mb-4 sm:mb-6 p-4 border-2 border-success bg-bg-alt text-success text-sm sm:text-base">
         ✓ <%= success %>
       </div>
     <% } %>
@@ -57,7 +57,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="mt-12 pt-8 border-t border-border text-xs text-text-muted">
+    <footer class="mt-12 sm:mt-16 pt-6 sm:pt-8 border-t border-border text-xs sm:text-sm text-text-muted text-center sm:text-left">
       <p>TavataanX - kaveri ja tutustumis app</p>
     </footer>
   </div>

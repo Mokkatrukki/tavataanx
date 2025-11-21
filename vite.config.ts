@@ -8,7 +8,7 @@ export default defineConfig({
     emptyOutDir: false,
     rollupOptions: {
       input: {
-        main: path.resolve(__dirname, 'public/css/main.css'),
+        main: path.resolve(__dirname, 'styles/main.css'),
       },
       output: {
         assetFileNames: 'css/[name].css',

@@ -1,0 +1,294 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply bg-bg font-mono text-text;
+  }
+
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+
+  a {
+    @apply text-primary no-underline;
+  }
+
+  a:hover {
+    @apply text-secondary underline;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  input,
+  textarea,
+  select {
+    @apply border border-border bg-white px-3 py-2 text-text;
+  }
+
+  input:focus,
+  textarea:focus,
+  select:focus {
+    @apply border-primary outline-none;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold;
+  }
+}
+
+@layer components {
+  /* Buttons */
+  .btn-primary {
+    @apply bg-primary text-bg border-2 border-primary px-4 py-2 font-bold uppercase;
+    transition: none;
+  }
+
+  .btn-primary:hover {
+    @apply bg-secondary border-secondary;
+  }
+
+  .btn-secondary {
+    @apply bg-transparent text-text-muted border border-border px-4 py-2;
+    transition: none;
+  }
+
+  .btn-secondary:hover {
+    @apply border-primary text-primary;
+  }
+
+  /* Container & Box */
+  .container-terminal {
+    @apply max-w-4xl mx-auto px-4 py-8;
+  }
+
+  .box-terminal {
+    @apply border-2 border-border bg-bg-alt p-4;
+  }
+
+  /* Status Badges */
+  .status {
+    @apply inline-block px-2 py-1 text-xs font-bold;
+  }
+
+  .status-open {
+    @apply bg-tertiary text-text px-2 py-1 font-bold;
+  }
+
+  .status-closed {
+    @apply bg-bg-alt text-text-muted border border-border px-2 py-1;
+  }
+
+  .status-pending {
+    @apply bg-secondary text-white px-2 py-1 font-bold;
+  }
+
+  .status-accepted {
+    @apply bg-success text-white px-2 py-1 font-bold;
+  }
+
+  .status-rejected {
+    @apply bg-primary text-white px-2 py-1 font-bold;
+  }
+
+  /* Forms */
+  .form-group {
+    @apply mb-6;
+  }
+
+  label {
+    @apply block mb-1 text-text;
+  }
+
+  input[type="text"],
+  input[type="password"],
+  input[type="email"],
+  input[type="number"],
+  input[type="datetime-local"],
+  textarea,
+  select {
+    @apply w-full bg-white text-text border-2 border-border px-3 py-3 font-mono;
+  }
+
+  input:focus,
+  textarea:focus,
+  select:focus {
+    @apply outline-none border-primary;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+
+  /* Post Items (IRC Style) */
+  .post-item {
+    @apply border-b border-border py-4;
+  }
+
+  .post-item:last-child {
+    border-bottom: none;
+  }
+
+  .post-meta {
+    @apply text-text-muted text-sm mb-2;
+  }
+
+  .post-category {
+    @apply text-tertiary font-bold;
+  }
+
+  .post-title::before {
+    content: "> ";
+    @apply text-primary;
+  }
+
+  .post-location::before {
+    content: "@ ";
+    @apply text-secondary;
+  }
+
+  .post-datetime::before {
+    content: "! ";
+    @apply text-primary;
+  }
+
+  .post-location,
+  .post-datetime {
+    @apply text-sm text-text-muted;
+  }
+
+  /* Messages (IRC Style) */
+  .message {
+    @apply mb-4 pb-4 border-b border-border border-dotted;
+  }
+
+  .message:last-child {
+    border-bottom: none;
+  }
+
+  .message-meta {
+    @apply text-text-muted text-sm mb-1;
+  }
+
+  .message-timestamp {
+    @apply text-text-muted;
+  }
+
+  .message-username {
+    @apply text-primary;
+  }
+
+  .message-text {
+    @apply ml-4;
+  }
+
+  /* Link with arrow */
+  .link-arrow::before {
+    content: "> ";
+    @apply text-primary;
+  }
+
+  /* Error & Success Messages */
+  .error {
+    @apply text-primary text-sm mt-1;
+  }
+
+  .error::before {
+    content: "! ";
+  }
+
+  .success {
+    @apply text-tertiary text-sm mt-1;
+  }
+
+  .success::before {
+    content: "✓ ";
+  }
+
+  /* Profile Display */
+  .profile-field {
+    @apply mb-3;
+  }
+
+  .profile-label {
+    @apply inline-block w-40 text-text-muted;
+  }
+
+  .profile-value {
+    @apply text-text;
+  }
+
+  /* Separator */
+  .separator {
+    border: none;
+    @apply border-t border-border my-8;
+  }
+
+  /* Navigation */
+  nav {
+    @apply border-b-2 border-border pb-4 mb-8 text-center;
+  }
+
+  nav a {
+    @apply mx-2;
+  }
+
+  nav .divider {
+    @apply text-border mx-1;
+  }
+
+  nav .active {
+    @apply text-tertiary font-bold;
+  }
+}
+
+@layer utilities {
+  /* Mobile-specific button improvements */
+  @media (max-width: 768px) {
+    .btn-primary,
+    .btn-secondary {
+      @apply w-full text-center py-3;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .profile-label {
+      @apply block w-full mb-1;
+    }
+
+    /* Better touch targets */
+    button,
+    a,
+    input[type="submit"],
+    input[type="button"] {
+      min-height: 44px; /* iOS recommended touch target size */
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Prevent zoom on input focus */
+    input,
+    textarea,
+    select {
+      font-size: 16px; /* Prevents iOS zoom */
+    }
+  }
+
+  /* Improve button accessibility and mobile feel */
+  button:active,
+  .btn-primary:active,
+  .btn-secondary:active {
+    opacity: 0.8;
+  }
+}

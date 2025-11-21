@@ -43,11 +43,11 @@
         <p class="text-xs text-text-muted mt-1">max 1000 merkkiä</p>
       </div>
 
-      <div class="flex gap-2 pt-4">
-        <button type="submit" class="btn-primary">
-          [ LÄHETÄ PYYNTÖ ]
+      <div class="flex flex-col sm:flex-row gap-2 pt-4">
+        <button type="submit" class="btn-primary w-full sm:w-auto">
+          [ lähetä pyyntö ]
         </button>
-        <a href="/posts/<%= post.id %>" class="btn-secondary">
+        <a href="/posts/<%= post.id %>" class="btn-secondary w-full sm:w-auto text-center">
           [ peruuta ]
         </a>
       </div>

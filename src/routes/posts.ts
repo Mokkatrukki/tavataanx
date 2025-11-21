@@ -2,9 +2,15 @@ import { Router, Request, Response } from 'express';
 import db from '../db/database';
 import { requireAuth, optionalAuth } from '../middleware/auth';
 import { sanitizeInput } from '../middleware/validation';
-import { getCityNames } from '../data/cities';
+import { getCityNames, FINNISH_CITIES } from '../data/cities';
 
 const router = Router();
+
+// Create city coordinates lookup object for frontend
+const cityCoords = FINNISH_CITIES.reduce((acc, city) => {
+  acc[city.name] = { lat: city.lat, lon: city.lon };
+  return acc;
+}, {} as Record<string, { lat: number; lon: number }>);
 
 // GET /posts - List all posts
 router.get('/', optionalAuth, (req: Request, res: Response) => {
@@ -48,7 +54,8 @@ router.get('/', optionalAuth, (req: Request, res: Response) => {
 router.get('/new', requireAuth, (req: Request, res: Response) => {
   res.render('posts/new', {
     title: 'Create Post',
-    cities: getCityNames()
+    cities: getCityNames(),
+    cityCoords: cityCoords
   });
 });
 
@@ -72,7 +79,8 @@ router.post('/new', requireAuth, (req: Request, res: Response) => {
       title: 'Create Post',
       error: 'Kaikki pakolliset kentät täytyy täyttää',
       formData: req.body,
-      cities: getCityNames()
+      cities: getCityNames(),
+      cityCoords: cityCoords
     });
   }
 
@@ -83,7 +91,8 @@ router.post('/new', requireAuth, (req: Request, res: Response) => {
       title: 'Create Post',
       error: 'Virheellinen kategoria',
       formData: req.body,
-      cities: getCityNames()
+      cities: getCityNames(),
+      cityCoords: cityCoords
     });
   }
 
@@ -99,7 +108,8 @@ router.post('/new', requireAuth, (req: Request, res: Response) => {
       title: 'Create Post',
       error: 'Päivämäärän täytyy olla tänään ja viikon sisällä',
       formData: req.body,
-      cities: getCityNames()
+      cities: getCityNames(),
+      cityCoords: cityCoords
     });
   }
 
@@ -140,7 +150,8 @@ router.post('/new', requireAuth, (req: Request, res: Response) => {
       title: 'Create Post',
       error: 'Virhe ilmoituksen luomisessa',
       formData: req.body,
-      cities: getCityNames()
+      cities: getCityNames(),
+      cityCoords: cityCoords
     });
   }
 });

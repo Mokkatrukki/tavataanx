@@ -611,49 +611,159 @@
         </div>
     </div>
 
-    <!-- Message Thread -->
-    <h2>4. Message Thread</h2>
+    <!-- Message Thread (Simple IRC Style) -->
+    <h2>4. Message Thread (IRC Style)</h2>
     <div class="box">
-        <div class="box-title">messages: &lt;user_123&gt; &lt;--&gt; &lt;film_lover&gt;</div>
+        <div class="box-title">Keskustelu: &lt;karlsi&gt; <span class="status status-accepted" style="float: right;">[HYVÄKSYTTY]</span></div>
 
+        <!-- Other person's message -->
         <div class="message">
             <div class="message-meta">
-                <span class="message-timestamp">[12:30]</span>
-                <span class="message-username">&lt;user_123&gt;</span>
+                <span class="message-timestamp">[20.11. klo 19.44]</span>
+                <span class="message-username">&lt;karlsi&gt;</span>
             </div>
             <div class="message-text">
-                ok kiva, nähdään siellä! Minulla on punainen takki ja mustat lasit.
+                reppii
             </div>
         </div>
 
+        <!-- YOUR message (with "Sinä:") -->
         <div class="message">
             <div class="message-meta">
-                <span class="message-timestamp">[12:35]</span>
-                <span class="message-username">&lt;film_lover&gt;</span>
+                <span class="message-timestamp">[20.11. klo 20.05]</span>
+                <span class="message-username" style="color: var(--color-primary); font-weight: 700;">Sinä:</span>
             </div>
             <div class="message-text">
-                Loistavaa! Minä tulen pyörällä, joten voin olla paikalla 15 min aikaisemmin.
+                joo se passa
             </div>
         </div>
 
+        <!-- System message -->
+        <div style="text-align: center; margin: 1rem 0; padding: 0.5rem;">
+            <span style="font-size: 0.75rem; color: var(--color-text-muted);">
+                --- Pyyntö hyväksyttiin ---
+            </span>
+        </div>
+
+        <!-- YOUR message (with "Sinä:") -->
         <div class="message">
             <div class="message-meta">
-                <span class="message-timestamp">[13:00]</span>
-                <span class="message-username">&lt;user_123&gt;</span>
+                <span class="message-timestamp">[21.11. klo 10.45]</span>
+                <span class="message-username" style="color: var(--color-primary); font-weight: 700;">Sinä:</span>
             </div>
             <div class="message-text">
-                Hyvä! Voidaan tavata teatterin edessä klo 20:15.
+                haha
+            </div>
+        </div>
+
+        <!-- YOUR message (with "Sinä:") -->
+        <div class="message">
+            <div class="message-meta">
+                <span class="message-timestamp">[21.11. klo 11.05]</span>
+                <span class="message-username" style="color: var(--color-primary); font-weight: 700;">Sinä:</span>
+            </div>
+            <div class="message-text">
+                haha
             </div>
         </div>
 
         <hr class="separator">
 
         <form>
-            <div class="form-group">
-                <label for="message">send message:</label>
-                <textarea id="message" name="message" rows="3"></textarea>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <input type="text" placeholder="Kirjoita viesti..." style="flex: 1; font-size: 0.875rem;" />
+                <button type="submit" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.5rem 1rem;">[ lähetä ]</button>
             </div>
-            <button type="submit" class="btn btn-primary">send</button>
+        </form>
+    </div>
+
+    <!-- Chat Bubbles (Modern Style) -->
+    <h2>4b. Chat Bubbles (Modern Mobile Style)</h2>
+    <div class="box" style="background: #FFFFFF;">
+        <div class="box-title" style="background: var(--color-bg-alt); margin: -1.5rem -1.5rem 1.5rem -1.5rem; padding: 1rem 1.5rem;">
+            Keskustelu: &lt;karlsi&gt; <span class="status status-accepted" style="float: right;">[HYVÄKSYTTY]</span>
+        </div>
+
+        <!-- Messages container -->
+        <div style="min-height: 300px; max-height: 500px; overflow-y: auto; padding: 1rem 0;">
+
+            <!-- Other person's message (LEFT) -->
+            <div style="text-align: left; margin-bottom: 1rem;">
+                <div style="display: inline-block; max-width: 80%; background: var(--color-bg-alt); border: 2px solid var(--color-border); padding: 0.75rem 1rem;">
+                    <div style="font-weight: 700; font-size: 0.75rem; color: var(--color-primary); margin-bottom: 0.25rem;">
+                        karlsi
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--color-text); line-height: 1.5;">
+                        reppii
+                    </div>
+                    <div style="font-size: 0.75rem; color: var(--color-text-muted); margin-top: 0.25rem;">
+                        20.11. klo 19.44
+                    </div>
+                </div>
+            </div>
+
+            <!-- Your message (RIGHT) -->
+            <div style="text-align: right; margin-bottom: 1rem;">
+                <div style="display: inline-block; max-width: 80%; background: var(--color-primary); border: 2px solid var(--color-primary); padding: 0.75rem 1rem;">
+                    <div style="font-weight: 700; font-size: 0.75rem; color: var(--color-bg); opacity: 0.9; margin-bottom: 0.25rem;">
+                        Leppoo
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--color-bg); line-height: 1.5;">
+                        joo se passa
+                    </div>
+                    <div style="font-size: 0.75rem; color: var(--color-bg); opacity: 0.8; margin-top: 0.25rem; text-align: right;">
+                        20.11. klo 20.05
+                    </div>
+                </div>
+            </div>
+
+            <!-- System message -->
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <span style="font-size: 0.75rem; color: var(--color-text-muted); background: var(--color-bg-alt); padding: 0.5rem 1rem; border: 1px solid var(--color-border);">
+                    Pyyntö hyväksyttiin
+                </span>
+            </div>
+
+            <!-- Your message (RIGHT) -->
+            <div style="text-align: right; margin-bottom: 1rem;">
+                <div style="display: inline-block; max-width: 80%; background: var(--color-primary); border: 2px solid var(--color-primary); padding: 0.75rem 1rem;">
+                    <div style="font-weight: 700; font-size: 0.75rem; color: var(--color-bg); opacity: 0.9; margin-bottom: 0.25rem;">
+                        Leppoo
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--color-bg); line-height: 1.5;">
+                        haha
+                    </div>
+                    <div style="font-size: 0.75rem; color: var(--color-bg); opacity: 0.8; margin-top: 0.25rem; text-align: right;">
+                        21.11. klo 10.45
+                    </div>
+                </div>
+            </div>
+
+            <!-- Your message (RIGHT) -->
+            <div style="text-align: right; margin-bottom: 1rem;">
+                <div style="display: inline-block; max-width: 80%; background: var(--color-primary); border: 2px solid var(--color-primary); padding: 0.75rem 1rem;">
+                    <div style="font-weight: 700; font-size: 0.75rem; color: var(--color-bg); opacity: 0.9; margin-bottom: 0.25rem;">
+                        Leppoo
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--color-bg); line-height: 1.5;">
+                        haha
+                    </div>
+                    <div style="font-size: 0.75rem; color: var(--color-bg); opacity: 0.8; margin-top: 0.25rem; text-align: right;">
+                        21.11. klo 11.05
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <hr class="separator">
+
+        <!-- Send message form -->
+        <form>
+            <div style="display: flex; gap: 0.5rem;">
+                <input type="text" placeholder="Kirjoita viesti..." style="flex: 1; padding: 0.75rem; font-size: 0.875rem;" />
+                <button type="submit" class="btn btn-secondary" style="padding: 0.75rem 1rem; font-size: 0.75rem;">[ lähetä ]</button>
+            </div>
         </form>
     </div>
 

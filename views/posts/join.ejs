@@ -1,55 +1,70 @@
 <% layout('layouts/main') %>
 
-<div class="max-w-2xl mx-auto">
-  <div class="mb-4">
-    <a href="/posts/<%= post.id %>" class="text-primary hover:text-secondary text-sm">&lt; takaisin ilmoitukseen</a>
+<div class="page-container">
+  <div class="page-header">
+    <a href="/posts/<%= post.id %>" class="back-btn" aria-label="Takaisin">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg>
+    </a>
+    <h1 class="page-title">Liity mukaan</h1>
   </div>
 
-  <div class="box-terminal">
-    <h2 class="text-xl font-bold mb-4">&gt; liity mukaan</h2>
-
-    <!-- Post info -->
-    <div class="border-2 border-border p-3 mb-4 bg-bg-alt">
-      <div class="font-bold mb-2">[<%= post.category.toUpperCase() %>] <%= post.title %></div>
-      <div class="text-sm text-text-muted">@ <%= post.place_name %>, <%= post.city %></div>
-      <div class="text-sm text-text-muted">
-        ! <%= new Date(post.activity_datetime).toLocaleDateString('fi-FI') %>
-        klo <%= new Date(post.activity_datetime).toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' }) %>
+  <!-- Post summary -->
+  <div class="card mb-4">
+    <span class="badge-category mb-2 inline-flex">
+      <%= post.category.charAt(0).toUpperCase() + post.category.slice(1) %>
+    </span>
+    <div class="font-semibold text-text mb-2"><%= post.title %></div>
+    <div class="space-y-1">
+      <div class="post-meta-row text-sm">
+        <svg class="post-meta-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span>
+          <%= new Date(post.activity_datetime).toLocaleDateString('fi-FI') %>
+          klo <%= new Date(post.activity_datetime).toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' }) %>
+        </span>
+      </div>
+      <div class="post-meta-row text-sm">
+        <svg class="post-meta-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span><%= post.place_name %>, <%= post.city %></span>
       </div>
     </div>
+  </div>
 
+  <div class="card">
     <% if (typeof error !== 'undefined' && error) { %>
-      <div class="border-2 border-primary bg-white p-3 mb-4 text-primary text-sm">
-        ! <%= error %>
-      </div>
+      <div class="alert-error"><%= error %></div>
     <% } %>
 
     <p class="text-sm text-text-muted mb-4">
-      Lähetä viesti ilmoituksen tekijälle.
+      Kerro lyhyesti itsestäsi ja miksi olet kiinnostunut.
     </p>
 
     <form action="/posts/<%= post.id %>/join" method="POST" class="space-y-4">
       <div>
-        <label for="message" class="block text-sm mb-1">viestisi: *</label>
+        <label for="message">Viestisi *</label>
         <textarea
           id="message"
           name="message"
           required
           rows="4"
           maxlength="1000"
-          class="w-full bg-white"
-          placeholder="esim. Hei! Haluaisin liittyä mukaan, olen 25v ja tykkään scifistä..."
+          placeholder="esim. Hei! Olen 25v ja tykkään scifistä..."
         ><%= typeof formData !== 'undefined' ? formData.message : '' %></textarea>
-        <p class="text-xs text-text-muted mt-1">max 1000 merkkiä</p>
+        <p class="text-xs text-text-muted mt-1.5">max 1000 merkkiä</p>
       </div>
 
-      <div class="flex flex-col sm:flex-row gap-2 pt-4">
-        <button type="submit" class="btn-primary w-full sm:w-auto">
-          [ lähetä pyyntö ]
-        </button>
-        <a href="/posts/<%= post.id %>" class="btn-secondary w-full sm:w-auto text-center">
-          [ peruuta ]
-        </a>
+      <div class="flex flex-col gap-2 pt-2">
+        <button type="submit" class="btn-primary">Lähetä pyyntö</button>
+        <a href="/posts/<%= post.id %>" class="btn-secondary">Peruuta</a>
       </div>
     </form>
   </div>

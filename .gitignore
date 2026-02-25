@@ -32,3 +32,11 @@ Thumbs.db
 
 # Session store
 sessions/
+
+# Data directory (SQLite files)
+data/
+
+# Screenshots
+*.png
+*.jpg
+*.jpeg

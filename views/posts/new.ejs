@@ -1,70 +1,74 @@
 <% layout('layouts/main') %>
 
-<div class="max-w-2xl mx-auto">
-  <div class="box-terminal">
-    <h2 class="text-xl font-bold mb-4">&gt; luo uusi ilmoitus</h2>
+<div class="page-container">
+  <div class="page-header">
+    <a href="/posts" class="back-btn" aria-label="Takaisin">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg>
+    </a>
+    <h1 class="page-title">Uusi ilmoitus</h1>
+  </div>
 
+  <div class="card">
     <% if (typeof error !== 'undefined' && error) { %>
-      <div class="border-2 border-primary bg-white p-3 mb-4 text-primary text-sm">
-        ! <%= error %>
-      </div>
+      <div class="alert-error"><%= error %></div>
     <% } %>
 
     <form action="/posts/new" method="POST" class="space-y-4">
+
       <div>
-        <label for="category" class="block text-sm mb-1">kategoria: *</label>
-        <select id="category" name="category" required class="w-full bg-white">
-          <option value="">- valitse kategoria -</option>
-          <option value="elokuva" <%= typeof formData !== 'undefined' && formData.category === 'elokuva' ? 'selected' : '' %>>elokuva</option>
-          <option value="urheilu" <%= typeof formData !== 'undefined' && formData.category === 'urheilu' ? 'selected' : '' %>>urheilu</option>
-          <option value="hengailu" <%= typeof formData !== 'undefined' && formData.category === 'hengailu' ? 'selected' : '' %>>hengailu</option>
-          <option value="syöminen" <%= typeof formData !== 'undefined' && formData.category === 'syöminen' ? 'selected' : '' %>>syöminen</option>
-          <option value="pelit" <%= typeof formData !== 'undefined' && formData.category === 'pelit' ? 'selected' : '' %>>pelit</option>
-          <option value="muu" <%= typeof formData !== 'undefined' && formData.category === 'muu' ? 'selected' : '' %>>muu</option>
+        <label for="category">Kategoria *</label>
+        <select id="category" name="category" required>
+          <option value="">— valitse —</option>
+          <option value="elokuva" <%= typeof formData !== 'undefined' && formData.category === 'elokuva' ? 'selected' : '' %>>Elokuva</option>
+          <option value="urheilu" <%= typeof formData !== 'undefined' && formData.category === 'urheilu' ? 'selected' : '' %>>Urheilu</option>
+          <option value="hengailu" <%= typeof formData !== 'undefined' && formData.category === 'hengailu' ? 'selected' : '' %>>Hengailu</option>
+          <option value="syöminen" <%= typeof formData !== 'undefined' && formData.category === 'syöminen' ? 'selected' : '' %>>Syöminen</option>
+          <option value="pelit" <%= typeof formData !== 'undefined' && formData.category === 'pelit' ? 'selected' : '' %>>Pelit</option>
+          <option value="muu" <%= typeof formData !== 'undefined' && formData.category === 'muu' ? 'selected' : '' %>>Muu</option>
         </select>
       </div>
 
       <div>
-        <label for="city" class="block text-sm mb-1">kaupunki: *</label>
-        <select id="city" name="city" required class="w-full bg-white">
-          <option value="">- valitse kaupunki -</option>
+        <label for="city">Kaupunki *</label>
+        <select id="city" name="city" required>
+          <option value="">— valitse kaupunki ensin —</option>
           <% cities.forEach(function(city) { %>
             <option value="<%= city %>" <%= typeof formData !== 'undefined' && formData.city === city ? 'selected' : '' %>><%= city %></option>
           <% }); %>
         </select>
-        <p class="text-xs text-text-muted mt-1">Valitse ensin kaupunki paikkahakua varten</p>
+        <p class="text-xs text-text-muted mt-1.5">Valitse kaupunki ennen paikkahakua</p>
       </div>
 
       <div>
-        <label for="title" class="block text-sm mb-1">otsikko: *</label>
+        <label for="title">Otsikko *</label>
         <input
           type="text"
           id="title"
           name="title"
           required
           maxlength="100"
-          class="w-full bg-white"
           placeholder="esim. Katsomaan Terminaattori 2"
           value="<%= typeof formData !== 'undefined' ? formData.title : '' %>"
         />
       </div>
 
       <div>
-        <label for="description" class="block text-sm mb-1">kuvaus: *</label>
+        <label for="description">Kuvaus *</label>
         <textarea
           id="description"
           name="description"
           required
-          rows="4"
+          rows="3"
           maxlength="1000"
-          class="w-full bg-white"
           placeholder="Mitä haluat tehdä? Kerro tarkemmin..."
         ><%= typeof formData !== 'undefined' ? formData.description : '' %></textarea>
-        <p class="text-xs text-text-muted mt-1">max 1000 merkkiä</p>
+        <p class="text-xs text-text-muted mt-1.5">max 1000 merkkiä</p>
       </div>
 
       <div>
-        <label for="place_name" class="block text-sm mb-1">paikan nimi: *</label>
+        <label for="place_name">Paikka *</label>
         <div class="relative">
           <input
             type="text"
@@ -72,62 +76,50 @@
             name="place_name"
             required
             maxlength="100"
-            class="w-full bg-white"
             placeholder="esim. Kauppakeskus Valkea"
             value="<%= typeof formData !== 'undefined' ? formData.place_name : '' %>"
             autocomplete="off"
           />
-          <!-- Autocomplete dropdown -->
           <div id="autocomplete-dropdown" class="autocomplete-dropdown hidden"></div>
         </div>
-        <p class="text-xs text-text-muted mt-1">Ala kirjoittaa paikan nimeä (min 3 merkkiä)</p>
+        <p class="text-xs text-text-muted mt-1.5">Kirjoita vähintään 3 merkkiä hakuun</p>
       </div>
 
-      <!-- Hidden fields for coordinates (will be populated by location search) -->
       <input type="hidden" id="latitude" name="latitude" value="<%= typeof formData !== 'undefined' ? formData.latitude : '' %>" />
       <input type="hidden" id="longitude" name="longitude" value="<%= typeof formData !== 'undefined' ? formData.longitude : '' %>" />
 
-      <!-- Map preview (shown when location is selected) -->
       <div id="map-preview-container" class="hidden">
-        <label class="block text-sm mb-1">kartta-esikatselu:</label>
+        <label>Sijainti kartalla</label>
         <div id="location-map" class="map-container"></div>
-        <p class="text-xs text-text-muted mt-1">Valittu sijainti näkyy kartalla</p>
       </div>
 
-      <div class="grid grid-cols-2 gap-4">
+      <div class="grid grid-cols-2 gap-3">
         <div>
-          <label for="activity_date" class="block text-sm mb-1">päivämäärä: *</label>
+          <label for="activity_date">Päivämäärä *</label>
           <input
             type="date"
             id="activity_date"
             name="activity_date"
             required
-            class="w-full bg-white"
             value="<%= typeof formData !== 'undefined' ? formData.activity_date : '' %>"
           />
-          <p class="text-xs text-text-muted mt-1">Tänään - viikon päähän</p>
+          <p class="text-xs text-text-muted mt-1.5">Tänään – viikon päähän</p>
         </div>
-
         <div>
-          <label for="activity_time" class="block text-sm mb-1">kellonaika: *</label>
+          <label for="activity_time">Kellonaika *</label>
           <input
             type="time"
             id="activity_time"
             name="activity_time"
             required
-            class="w-full bg-white"
             value="<%= typeof formData !== 'undefined' ? formData.activity_time : '' %>"
           />
         </div>
       </div>
 
-      <div class="flex flex-col sm:flex-row gap-2 pt-4">
-        <button type="submit" class="btn-primary w-full sm:w-auto">
-          [ luo ilmoitus ]
-        </button>
-        <a href="/posts" class="btn-secondary w-full sm:w-auto text-center">
-          [ peruuta ]
-        </a>
+      <div class="flex flex-col gap-2 pt-2">
+        <button type="submit" class="btn-primary">Luo ilmoitus</button>
+        <a href="/posts" class="btn-secondary">Peruuta</a>
       </div>
     </form>
   </div>
@@ -135,38 +127,30 @@
 
 <script src="/js/location-search.js"></script>
 <script>
-  // Set date constraints: today to 7 days ahead
   (function() {
     const dateInput = document.getElementById('activity_date');
     const today = new Date();
     const oneWeekFromNow = new Date();
     oneWeekFromNow.setDate(today.getDate() + 7);
 
-    // Format as YYYY-MM-DD for input[type="date"]
     const formatDate = (date) => {
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const day = String(date.getDate()).padStart(2, '0');
-      return `${year}-${month}-${day}`;
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     };
 
     dateInput.min = formatDate(today);
     dateInput.max = formatDate(oneWeekFromNow);
-
-    // Set default value to today if empty
-    if (!dateInput.value) {
-      dateInput.value = formatDate(today);
-    }
+    if (!dateInput.value) dateInput.value = formatDate(today);
   })();
 
-  // Initialize location search with city coordinates
   (function() {
     const cityCoordinates = {
       <% cities.forEach(function(city, index) { %>
         '<%= city %>': { lat: <%= cityCoords[city].lat %>, lon: <%= cityCoords[city].lon %> }<%= index < cities.length - 1 ? ',' : '' %>
       <% }); %>
     };
-
     initLocationSearch(cityCoordinates);
   })();
 </script>

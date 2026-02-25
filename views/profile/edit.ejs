@@ -1,73 +1,72 @@
 <% layout('layouts/main') %>
 
-<div class="max-w-2xl mx-auto">
-  <div class="box-terminal">
-    <h2 class="text-xl font-bold mb-4">&gt; muokkaa profiilia</h2>
-    <p class="text-sm text-text-muted mb-6">
-      Kaikki kentät ovat valinnaisia. Täytä vain mitä haluat jakaa.
+<div class="page-container">
+  <div class="page-header">
+    <a href="/profile/me" class="back-btn" aria-label="Takaisin">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg>
+    </a>
+    <h1 class="page-title">Muokkaa profiilia</h1>
+  </div>
+
+  <div class="card">
+    <p class="text-sm text-text-muted mb-5">
+      Kaikki kentät ovat valinnaisia.
     </p>
 
     <% if (typeof error !== 'undefined' && error) { %>
-      <div class="border-2 border-primary bg-white p-3 mb-4 text-primary text-sm">
-        ! <%= error %>
-      </div>
+      <div class="alert-error"><%= error %></div>
     <% } %>
 
     <form action="/profile/edit" method="POST" class="space-y-4">
       <div>
-        <label for="nickname" class="block text-sm mb-1">nimimerkki:</label>
+        <label for="nickname">Nimimerkki</label>
         <input
           type="text"
           id="nickname"
           name="nickname"
           maxlength="50"
-          class="w-full bg-white"
           value="<%= typeof user !== 'undefined' && user.nickname ? user.nickname : '' %>"
         />
       </div>
 
       <div>
-        <label for="age" class="block text-sm mb-1">ikä:</label>
+        <label for="age">Ikä</label>
         <input
           type="number"
           id="age"
           name="age"
           min="13"
           max="120"
-          class="w-full bg-white"
           value="<%= typeof user !== 'undefined' && user.age ? user.age : '' %>"
         />
       </div>
 
       <div>
-        <label for="genre" class="block text-sm mb-1">sukupuoli:</label>
-        <select id="genre" name="genre" class="w-full bg-white">
-          <option value="">- valitse -</option>
-          <option value="mies" <%= typeof user !== 'undefined' && user.genre === 'mies' ? 'selected' : '' %>>mies</option>
-          <option value="nainen" <%= typeof user !== 'undefined' && user.genre === 'nainen' ? 'selected' : '' %>>nainen</option>
-          <option value="muu" <%= typeof user !== 'undefined' && user.genre === 'muu' ? 'selected' : '' %>>muu</option>
+        <label for="genre">Sukupuoli</label>
+        <select id="genre" name="genre">
+          <option value="">— valitse —</option>
+          <option value="mies" <%= typeof user !== 'undefined' && user.genre === 'mies' ? 'selected' : '' %>>Mies</option>
+          <option value="nainen" <%= typeof user !== 'undefined' && user.genre === 'nainen' ? 'selected' : '' %>>Nainen</option>
+          <option value="muu" <%= typeof user !== 'undefined' && user.genre === 'muu' ? 'selected' : '' %>>Muu</option>
         </select>
       </div>
 
       <div>
-        <label for="about_me" class="block text-sm mb-1">tietoa minusta:</label>
+        <label for="about_me">Tietoa minusta</label>
         <textarea
           id="about_me"
           name="about_me"
           rows="4"
           maxlength="500"
-          class="w-full bg-white"
         ><%= typeof user !== 'undefined' && user.about_me ? user.about_me : '' %></textarea>
-        <p class="text-xs text-text-muted mt-1">max 500 merkkiä</p>
+        <p class="text-xs text-text-muted mt-1.5">max 500 merkkiä</p>
       </div>
 
-      <div class="flex gap-2">
-        <button type="submit" class="btn-primary">
-          [ TALLENNA ]
-        </button>
-        <a href="/profile/me" class="btn-secondary">
-          [ peruuta ]
-        </a>
+      <div class="flex flex-col gap-2 pt-2">
+        <button type="submit" class="btn-primary">Tallenna</button>
+        <a href="/profile/me" class="btn-secondary">Peruuta</a>
       </div>
     </form>
   </div>

@@ -1,141 +1,124 @@
 <% layout('layouts/main') %>
 
-<div class="max-w-4xl mx-auto">
-  <!-- Header with create button and view toggle -->
-  <div class="mb-6 sm:mb-8">
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
-      <h2 class="text-lg sm:text-xl font-bold">&gt; ilmoitukset</h2>
+<div class="max-w-lg mx-auto px-4 pb-24 pt-4">
 
-      <!-- View toggle buttons -->
-      <div class="flex gap-0 border-2 border-border w-full sm:w-auto">
-        <button id="view-list-btn" class="flex-1 sm:flex-initial px-4 py-2 text-xs sm:text-sm font-bold bg-primary text-bg border-r border-border transition-none">
-          LISTA
-        </button>
-        <button id="view-map-btn" class="flex-1 sm:flex-initial px-4 py-2 text-xs sm:text-sm font-bold bg-bg-alt text-text transition-none">
-          KARTTA
-        </button>
-      </div>
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-4">
+    <h1 class="text-xl font-bold text-text">Ilmoitukset</h1>
+
+    <!-- View toggle -->
+    <div class="flex rounded-xl border border-border bg-surface overflow-hidden">
+      <button id="view-list-btn" class="px-3 py-1.5 text-sm font-medium bg-primary text-white transition-colors">
+        Lista
+      </button>
+      <button id="view-map-btn" class="px-3 py-1.5 text-sm font-medium text-text-muted transition-colors">
+        Kartta
+      </button>
     </div>
+  </div>
 
-    <% if (typeof user !== 'undefined' && user) { %>
-      <a href="/posts/new" class="btn-primary text-xs sm:text-sm w-full sm:w-auto block sm:inline-block text-center py-2">
-        [ + luo ilmoitus ]
-      </a>
+  <!-- Category filter chips (horizontal scroll) -->
+  <div class="flex gap-2 overflow-x-auto pb-2 mb-4 -mx-4 px-4" style="scrollbar-width: none;">
+    <a href="/posts?city=<%= city %>" class="filter-chip flex-shrink-0 <%= !category ? 'active' : '' %>">Kaikki</a>
+    <a href="/posts?category=elokuva&city=<%= city %>" class="filter-chip flex-shrink-0 <%= category === 'elokuva' ? 'active' : '' %>">Elokuva</a>
+    <a href="/posts?category=urheilu&city=<%= city %>" class="filter-chip flex-shrink-0 <%= category === 'urheilu' ? 'active' : '' %>">Urheilu</a>
+    <a href="/posts?category=hengailu&city=<%= city %>" class="filter-chip flex-shrink-0 <%= category === 'hengailu' ? 'active' : '' %>">Hengailu</a>
+    <a href="/posts?category=syöminen&city=<%= city %>" class="filter-chip flex-shrink-0 <%= category === 'syöminen' ? 'active' : '' %>">Syöminen</a>
+    <a href="/posts?category=pelit&city=<%= city %>" class="filter-chip flex-shrink-0 <%= category === 'pelit' ? 'active' : '' %>">Pelit</a>
+    <a href="/posts?category=muu&city=<%= city %>" class="filter-chip flex-shrink-0 <%= category === 'muu' ? 'active' : '' %>">Muu</a>
+  </div>
+
+  <!-- City filter -->
+  <form action="/posts" method="GET" class="flex gap-2 mb-5">
+    <% if (category) { %>
+      <input type="hidden" name="category" value="<%= category %>" />
     <% } %>
-  </div>
+    <input
+      type="text"
+      name="city"
+      placeholder="Hae kaupungin mukaan..."
+      value="<%= city %>"
+      class="flex-1 py-2 text-sm"
+    />
+    <button type="submit" class="bg-primary text-white font-medium px-4 rounded-xl text-sm flex-shrink-0">
+      Hae
+    </button>
+  </form>
 
-  <!-- Filters - Mobile Optimized -->
-  <div class="border-2 border-border bg-bg-alt p-4 sm:p-6 mb-6">
-    <form action="/posts" method="GET" class="space-y-4">
-      <div class="w-full">
-        <label for="category" class="block text-sm font-bold text-text mb-2">suodata kategoria:</label>
-        <select
-          id="category"
-          name="category"
-          class="w-full bg-white text-base sm:text-sm py-3 sm:py-2 px-3"
-          onchange="this.form.submit()"
-        >
-          <option value="">kaikki kategoriat</option>
-          <option value="elokuva" <%= category === 'elokuva' ? 'selected' : '' %>>elokuva</option>
-          <option value="urheilu" <%= category === 'urheilu' ? 'selected' : '' %>>urheilu</option>
-          <option value="hengailu" <%= category === 'hengailu' ? 'selected' : '' %>>hengailu</option>
-          <option value="syöminen" <%= category === 'syöminen' ? 'selected' : '' %>>syöminen</option>
-          <option value="pelit" <%= category === 'pelit' ? 'selected' : '' %>>pelit</option>
-          <option value="muu" <%= category === 'muu' ? 'selected' : '' %>>muu</option>
-        </select>
-      </div>
-
-      <div class="w-full">
-        <label for="city" class="block text-sm font-bold text-text mb-2">suodata kaupunki:</label>
-        <input
-          type="text"
-          id="city"
-          name="city"
-          class="w-full bg-white text-base sm:text-sm py-3 sm:py-2 px-3"
-          placeholder="esim. Oulu"
-          value="<%= city %>"
-        />
-      </div>
-
-      <div class="w-full">
-        <button type="submit" class="btn-secondary w-full sm:w-auto">
-          [ suodata ]
-        </button>
-      </div>
-    </form>
-  </div>
-
-  <!-- Map view (hidden by default) -->
-  <div id="map-view" class="hidden mb-6">
-    <div id="posts-map" class="map-container" style="height: 500px;"></div>
+  <!-- Map view -->
+  <div id="map-view" class="hidden mb-5">
+    <div id="posts-map" class="map-container" style="height: 440px;"></div>
   </div>
 
   <!-- Posts list -->
   <div id="list-view">
-  <% if (posts.length === 0) { %>
-    <div class="border-2 border-border p-6 bg-bg-alt text-center text-text-muted">
-      <p class="text-base">Ei ilmoituksia.</p>
-      <% if (typeof user !== 'undefined' && user) { %>
-        <p class="mt-4">
-          <a href="/posts/new" class="text-primary hover:text-secondary text-base">&gt; Luo ensimmäinen ilmoitus!</a>
-        </p>
-      <% } %>
-    </div>
-  <% } else { %>
-    <div class="space-y-4 sm:space-y-5">
-      <% posts.forEach(function(post) { %>
-        <article class="border-2 border-border p-4 sm:p-5 bg-bg-alt hover:border-primary transition-colors">
-          <!-- Post header - category, status, user -->
-          <div class="flex flex-wrap justify-between items-start gap-3 mb-4">
-            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-              <span class="font-bold text-primary text-sm sm:text-base"><%= post.category.toUpperCase() %></span>
-              <span class="text-border hidden sm:inline">|</span>
+    <% if (posts.length === 0) { %>
+      <div class="card text-center py-8">
+        <p class="text-text-muted mb-2">Ei ilmoituksia.</p>
+        <% if (typeof user !== 'undefined' && user) { %>
+          <a href="/posts/new" class="text-primary font-medium text-sm">Luo ensimmäinen ilmoitus</a>
+        <% } %>
+      </div>
+    <% } else { %>
+      <div class="space-y-3">
+        <% posts.forEach(function(post) { %>
+          <a href="/posts/<%= post.id %>" class="post-card block">
+            <!-- Top row: category badge + status -->
+            <div class="flex items-center justify-between mb-2">
+              <span class="badge-category">
+                <%= post.category.charAt(0).toUpperCase() + post.category.slice(1) %>
+              </span>
+              <span class="<%= post.status === 'open' ? 'badge-open' : 'badge-closed' %>">
+                <%= post.status === 'open' ? 'Avoinna' : 'Suljettu' %>
+              </span>
+            </div>
+
+            <!-- Title -->
+            <div class="font-semibold text-base text-text mb-2 leading-snug">
+              <%= post.title %>
+            </div>
+
+            <!-- Meta rows -->
+            <div class="space-y-1">
+              <div class="post-meta-row">
+                <svg class="post-meta-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>
+                  <%= new Date(post.activity_datetime).toLocaleDateString('fi-FI') %>
+                  klo <%= new Date(post.activity_datetime).toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' }) %>
+                </span>
+              </div>
+              <div class="post-meta-row">
+                <svg class="post-meta-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span><%= post.place_name %>, <%= post.city %></span>
+              </div>
+            </div>
+
+            <!-- Creator -->
+            <div class="mt-2 pt-2 border-t border-border">
               <% if (typeof user !== 'undefined' && user) { %>
-                <a href="/profile/<%= post.user_id %>" class="text-primary hover:text-secondary">
-                  &lt;<%= post.creator_nickname || 'user_' + post.user_id %>&gt;
-                </a>
+                <span class="text-xs text-text-muted">
+                  <%= post.creator_nickname || 'user_' + post.user_id %>
+                </span>
               <% } else { %>
-                <span class="text-text-muted">&lt;<%= post.creator_nickname || 'user_' + post.user_id %>&gt;</span>
+                <span class="text-xs text-text-muted">Kirjaudu nähdäksesi profiilin</span>
               <% } %>
             </div>
-            <span class="<%= post.status === 'open' ? 'status-open' : 'status-closed' %> text-xs font-bold px-2 py-1">
-              [<%= post.status === 'open' ? 'AVOINNA' : 'SULJETTU' %>]
-            </span>
-          </div>
-
-          <!-- Post content -->
-          <div class="space-y-2 mb-4">
-            <div class="font-bold text-base sm:text-lg text-text leading-relaxed">
-              &gt; <%= post.title %>
-            </div>
-            <div class="flex items-start gap-2 text-sm sm:text-base text-text-muted">
-              <span class="flex-shrink-0">@</span>
-              <span class="break-words"><%= post.place_name %>, <%= post.city %></span>
-            </div>
-            <div class="flex items-start gap-2 text-sm sm:text-base text-text">
-              <span class="flex-shrink-0">!</span>
-              <span><%= new Date(post.activity_datetime).toLocaleDateString('fi-FI') %> klo <%= new Date(post.activity_datetime).toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' }) %></span>
-            </div>
-          </div>
-
-          <!-- View button -->
-          <div class="pt-3 border-t border-border">
-            <a
-              href="/posts/<%= post.id %>"
-              class="inline-block border border-primary text-primary hover:bg-primary hover:text-bg font-bold text-xs px-3 py-2 transition-colors w-full sm:w-auto text-center"
-            >
-              [ näytä ilmoitus ]
-            </a>
-          </div>
-        </article>
-      <% }); %>
-    </div>
-  <% } %>
-  </div> <!-- end list-view -->
+          </a>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
 </div>
 
 <script>
-  // Posts data for map view
   const postsData = <%- JSON.stringify(posts.map(post => ({
     id: post.id,
     title: post.title,
@@ -149,167 +132,88 @@
     creator_nickname: post.creator_nickname || 'user_' + post.user_id
   }))) %>;
 
-  // Initialize map view functionality
   let postsMap = null;
   let markersCluster = null;
   let currentCategory = '<%= category %>';
 
-  // Toggle between list and map view
   const listBtn = document.getElementById('view-list-btn');
   const mapBtn = document.getElementById('view-map-btn');
 
   listBtn.addEventListener('click', function() {
     document.getElementById('list-view').classList.remove('hidden');
     document.getElementById('map-view').classList.add('hidden');
-
-    // Update button styles
-    this.classList.remove('bg-bg-alt', 'text-text');
-    this.classList.add('bg-primary', 'text-bg');
-    mapBtn.classList.remove('bg-primary', 'text-bg');
-    mapBtn.classList.add('bg-bg-alt', 'text-text');
+    this.classList.add('bg-primary', 'text-white');
+    this.classList.remove('text-text-muted');
+    mapBtn.classList.remove('bg-primary', 'text-white');
+    mapBtn.classList.add('text-text-muted');
   });
 
   mapBtn.addEventListener('click', function() {
     document.getElementById('list-view').classList.add('hidden');
     document.getElementById('map-view').classList.remove('hidden');
+    this.classList.add('bg-primary', 'text-white');
+    this.classList.remove('text-text-muted');
+    listBtn.classList.remove('bg-primary', 'text-white');
+    listBtn.classList.add('text-text-muted');
 
-    // Update button styles
-    this.classList.remove('bg-bg-alt', 'text-text');
-    this.classList.add('bg-primary', 'text-bg');
-    listBtn.classList.remove('bg-primary', 'text-bg');
-    listBtn.classList.add('bg-bg-alt', 'text-text');
-
-    // Initialize map if not already created
     if (!postsMap) {
       initPostsMap();
     } else {
-      // Fix map sizing when switching back to map view
-      setTimeout(function() {
-        postsMap.invalidateSize();
-      }, 100);
+      setTimeout(function() { postsMap.invalidateSize(); }, 100);
     }
   });
 
-  // Initialize posts map with markers
   function initPostsMap() {
-    // Filter posts that have coordinates
     const postsWithCoords = postsData.filter(post => post.latitude && post.longitude);
 
     if (postsWithCoords.length === 0) {
       document.getElementById('posts-map').innerHTML =
-        '<div class="border-2 border-border p-6 bg-bg-alt text-center text-text-muted">' +
-        '<p class="text-base">Ei karttadataa saatavilla.</p>' +
-        '<p class="text-sm mt-2">Ilmoituksilla ei ole sijaintitietoja.</p>' +
-        '</div>';
+        '<div class="card text-center py-8 text-text-muted">Ei sijaintitietoja saatavilla.</div>';
       return;
     }
 
-    // Calculate center point (average of all coordinates)
-    const centerLat = postsWithCoords.reduce((sum, post) => sum + parseFloat(post.latitude), 0) / postsWithCoords.length;
-    const centerLon = postsWithCoords.reduce((sum, post) => sum + parseFloat(post.longitude), 0) / postsWithCoords.length;
+    const centerLat = postsWithCoords.reduce((s, p) => s + parseFloat(p.latitude), 0) / postsWithCoords.length;
+    const centerLon = postsWithCoords.reduce((s, p) => s + parseFloat(p.longitude), 0) / postsWithCoords.length;
 
-    // Create map
     postsMap = L.map('posts-map').setView([centerLat, centerLon], 12);
-
-    // Add OpenStreetMap tiles
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap',
-      maxZoom: 19
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
+      subdomains: 'abcd', maxZoom: 19
     }).addTo(postsMap);
 
-    // Create marker cluster group
     markersCluster = L.markerClusterGroup({
-      maxClusterRadius: 50,
-      spiderfyOnMaxZoom: true,
-      showCoverageOnHover: false,
-      zoomToBoundsOnClick: true
+      maxClusterRadius: 50, spiderfyOnMaxZoom: true,
+      showCoverageOnHover: false, zoomToBoundsOnClick: true
     });
 
-    // Add markers for each post
     postsWithCoords.forEach(function(post) {
-      // Apply category filter if active
-      if (currentCategory && post.category !== currentCategory) {
-        return;
-      }
+      if (currentCategory && post.category !== currentCategory) return;
 
-      const lat = parseFloat(post.latitude);
-      const lon = parseFloat(post.longitude);
-
-      // Create marker
-      const marker = L.marker([lat, lon]);
-
-      // Create popup content
+      const marker = L.marker([parseFloat(post.latitude), parseFloat(post.longitude)]);
       const datetime = new Date(post.activity_datetime);
       const dateStr = datetime.toLocaleDateString('fi-FI');
       const timeStr = datetime.toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' });
-      const statusClass = post.status === 'open' ? 'status-open' : 'status-closed';
-      const statusText = post.status === 'open' ? 'AVOINNA' : 'SULJETTU';
 
-      const popupContent =
-        '<div class="text-sm" style="font-family: monospace;">' +
-        '<div class="font-bold text-base mb-2">[' + post.category.toUpperCase() + '] ' + post.title + '</div>' +
-        '<div class="text-text-muted mb-1">@ ' + post.place_name + '</div>' +
-        '<div class="text-text mb-2">! ' + dateStr + ' klo ' + timeStr + '</div>' +
-        '<div class="mb-3"><span class="' + statusClass + ' text-xs font-bold px-2 py-1">[' + statusText + ']</span></div>' +
-        '<div><a href="/posts/' + post.id + '" class="text-primary hover:text-secondary font-bold">&gt; Näytä ilmoitus</a></div>' +
-        '</div>';
-
-      marker.bindPopup(popupContent);
-
-      // Add to cluster
+      marker.bindPopup(
+        '<div style="font-family: Inter, system-ui, sans-serif; font-size: 13px; min-width: 160px;">' +
+        '<div style="font-weight: 600; margin-bottom: 4px;">' + post.title + '</div>' +
+        '<div style="color: #6B7280; margin-bottom: 2px;">' + post.place_name + '</div>' +
+        '<div style="color: #111827; margin-bottom: 8px;">' + dateStr + ' klo ' + timeStr + '</div>' +
+        '<a href="/posts/' + post.id + '" style="color: #7C3AED; font-weight: 500;">Näytä ilmoitus</a>' +
+        '</div>'
+      );
       markersCluster.addLayer(marker);
     });
 
-    // Add cluster to map
     postsMap.addLayer(markersCluster);
-
-    // Fix map sizing
-    setTimeout(function() {
-      postsMap.invalidateSize();
-    }, 100);
+    setTimeout(function() { postsMap.invalidateSize(); }, 100);
   }
 
-  // Update map when category filter changes
-  const categorySelect = document.getElementById('category');
-  if (categorySelect) {
-    categorySelect.addEventListener('change', function() {
-      currentCategory = this.value;
-
-      // If map is visible, reload markers
-      if (postsMap && !document.getElementById('map-view').classList.contains('hidden')) {
-        // Clear existing markers
-        markersCluster.clearLayers();
-
-        // Re-add filtered markers
-        const postsWithCoords = postsData.filter(post => post.latitude && post.longitude);
-        postsWithCoords.forEach(function(post) {
-          if (currentCategory && post.category !== currentCategory) {
-            return;
-          }
-
-          const lat = parseFloat(post.latitude);
-          const lon = parseFloat(post.longitude);
-          const marker = L.marker([lat, lon]);
-
-          const datetime = new Date(post.activity_datetime);
-          const dateStr = datetime.toLocaleDateString('fi-FI');
-          const timeStr = datetime.toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' });
-          const statusClass = post.status === 'open' ? 'status-open' : 'status-closed';
-          const statusText = post.status === 'open' ? 'AVOINNA' : 'SULJETTU';
-
-          const popupContent =
-            '<div class="text-sm" style="font-family: monospace;">' +
-            '<div class="font-bold text-base mb-2">[' + post.category.toUpperCase() + '] ' + post.title + '</div>' +
-            '<div class="text-text-muted mb-1">@ ' + post.place_name + '</div>' +
-            '<div class="text-text mb-2">! ' + dateStr + ' klo ' + timeStr + '</div>' +
-            '<div class="mb-3"><span class="' + statusClass + ' text-xs font-bold px-2 py-1">[' + statusText + ']</span></div>' +
-            '<div><a href="/posts/' + post.id + '" class="text-primary hover:text-secondary font-bold">&gt; Näytä ilmoitus</a></div>' +
-            '</div>';
-
-          marker.bindPopup(popupContent);
-          markersCluster.addLayer(marker);
-        });
-      }
-    });
-  }
+  // Scroll filter chips to active item
+  document.addEventListener('DOMContentLoaded', function() {
+    const activeChip = document.querySelector('.filter-chip.active');
+    if (activeChip) {
+      activeChip.scrollIntoView({ inline: 'center', behavior: 'smooth' });
+    }
+  });
 </script>

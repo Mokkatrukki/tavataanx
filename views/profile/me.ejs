@@ -1,56 +1,64 @@
 <% layout('layouts/main') %>
 
-<div class="max-w-2xl mx-auto">
-  <div class="box-terminal">
-    <div class="flex justify-between items-start mb-6">
-      <h2 class="text-xl font-bold">&gt; oma profiili</h2>
-      <a href="/profile/edit" class="btn-secondary text-sm">[ muokkaa ]</a>
+<div class="page-container">
+  <div class="page-header">
+    <h1 class="page-title">Profiili</h1>
+    <a href="/profile/edit" class="btn-ghost btn-inline btn-sm ml-auto">Muokkaa</a>
+  </div>
+
+  <!-- Profile card -->
+  <div class="card mb-4">
+    <!-- Avatar initial -->
+    <div class="flex items-center gap-4 mb-5">
+      <div class="w-16 h-16 rounded-full bg-primary-light flex items-center justify-center flex-shrink-0">
+        <span class="text-2xl font-bold text-primary">
+          <%= (user.nickname || user.username).charAt(0).toUpperCase() %>
+        </span>
+      </div>
+      <div>
+        <div class="font-semibold text-lg text-text">
+          <%= user.nickname || user.username %>
+        </div>
+        <% if (user.nickname) { %>
+          <div class="text-sm text-text-muted">@<%= user.username %></div>
+        <% } %>
+      </div>
     </div>
 
-    <div class="space-y-3 text-sm">
-      <div>
-        <span class="text-text-muted">käyttäjätunnus:</span>
-        <span class="ml-2"><%= user.username %></span>
-      </div>
+    <% if (user.about_me) { %>
+      <p class="text-text text-sm leading-relaxed mb-4"><%= user.about_me %></p>
+    <% } %>
 
-      <% if (user.nickname) { %>
-      <div>
-        <span class="text-text-muted">nimimerkki:</span>
-        <span class="ml-2"><%= user.nickname %></span>
-      </div>
-      <% } %>
-
+    <div class="space-y-2 text-sm">
       <% if (user.age) { %>
-      <div>
-        <span class="text-text-muted">ikä:</span>
-        <span class="ml-2"><%= user.age %></span>
-      </div>
+        <div class="flex items-center gap-2">
+          <span class="text-text-muted w-24">Ikä</span>
+          <span class="text-text font-medium"><%= user.age %></span>
+        </div>
       <% } %>
-
       <% if (user.genre) { %>
-      <div>
-        <span class="text-text-muted">sukupuoli:</span>
-        <span class="ml-2"><%= user.genre %></span>
-      </div>
+        <div class="flex items-center gap-2">
+          <span class="text-text-muted w-24">Sukupuoli</span>
+          <span class="text-text font-medium"><%= user.genre %></span>
+        </div>
       <% } %>
-
-      <% if (user.about_me) { %>
-      <div class="pt-2">
-        <div class="text-text-muted mb-1">tietoa minusta:</div>
-        <div class="border-l-2 border-border pl-3 whitespace-pre-wrap"><%= user.about_me %></div>
-      </div>
-      <% } %>
-
-      <div class="pt-2">
-        <span class="text-text-muted">jäsen alkaen:</span>
-        <span class="ml-2"><%= new Date(user.created_at).toLocaleDateString('fi-FI') %></span>
+      <div class="flex items-center gap-2">
+        <span class="text-text-muted w-24">Jäsen</span>
+        <span class="text-text font-medium"><%= new Date(user.created_at).toLocaleDateString('fi-FI') %></span>
       </div>
     </div>
 
     <% if (!user.nickname && !user.age && !user.genre && !user.about_me) { %>
-    <div class="mt-6 p-4 border border-border bg-bg text-text-muted text-sm">
-      ! Profiilisi on tyhjä. Lisää tietoja, jotta muut tietävät sinusta enemmän!
-    </div>
+      <div class="mt-4 p-3 bg-primary-light rounded-xl text-sm text-primary">
+        Profiilisi on tyhjä. Lisää tietoja, jotta muut tietävät sinusta enemmän!
+      </div>
     <% } %>
   </div>
+
+  <!-- Logout -->
+  <form action="/logout" method="POST">
+    <button type="submit" class="btn-secondary">
+      Kirjaudu ulos
+    </button>
+  </form>
 </div>

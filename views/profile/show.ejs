@@ -1,46 +1,52 @@
 <% layout('layouts/main') %>
 
-<div class="max-w-2xl mx-auto">
-  <div class="box-terminal">
-    <h2 class="text-xl font-bold mb-6">&gt; profiili: <%= profileUser.nickname || 'user_' + profileUser.id %></h2>
+<div class="page-container">
+  <div class="page-header">
+    <a href="javascript:history.back()" class="back-btn" aria-label="Takaisin">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg>
+    </a>
+    <h1 class="page-title">Profiili</h1>
+  </div>
 
-    <div class="space-y-3 text-sm">
-      <% if (profileUser.nickname) { %>
+  <div class="card">
+    <!-- Avatar initial -->
+    <div class="flex items-center gap-4 mb-5">
+      <div class="w-16 h-16 rounded-full bg-primary-light flex items-center justify-center flex-shrink-0">
+        <span class="text-2xl font-bold text-primary">
+          <%= (profileUser.nickname || 'U').charAt(0).toUpperCase() %>
+        </span>
+      </div>
       <div>
-        <span class="text-text-muted">nimimerkki:</span>
-        <span class="ml-2"><%= profileUser.nickname %></span>
-      </div>
-      <% } %>
-
-      <% if (profileUser.age) { %>
-      <div>
-        <span class="text-text-muted">ikä:</span>
-        <span class="ml-2"><%= profileUser.age %></span>
-      </div>
-      <% } %>
-
-      <% if (profileUser.genre) { %>
-      <div>
-        <span class="text-text-muted">sukupuoli:</span>
-        <span class="ml-2"><%= profileUser.genre %></span>
-      </div>
-      <% } %>
-
-      <% if (profileUser.about_me) { %>
-      <div class="pt-2">
-        <div class="text-text-muted mb-1">tietoa minusta:</div>
-        <div class="border-l-2 border-border pl-3 whitespace-pre-wrap"><%= profileUser.about_me %></div>
-      </div>
-      <% } %>
-
-      <div class="pt-2">
-        <span class="text-text-muted">jäsen alkaen:</span>
-        <span class="ml-2"><%= new Date(profileUser.created_at).toLocaleDateString('fi-FI') %></span>
+        <div class="font-semibold text-lg text-text">
+          <%= profileUser.nickname || 'Käyttäjä' %>
+        </div>
+        <div class="text-sm text-text-muted">
+          Jäsen <%= new Date(profileUser.created_at).toLocaleDateString('fi-FI') %>
+        </div>
       </div>
     </div>
 
-    <div class="mt-6">
-      <a href="javascript:history.back()" class="btn-secondary text-sm">[ takaisin ]</a>
-    </div>
+    <% if (profileUser.about_me) { %>
+      <p class="text-text text-sm leading-relaxed mb-4"><%= profileUser.about_me %></p>
+    <% } %>
+
+    <% if (profileUser.age || profileUser.genre) { %>
+      <div class="space-y-2 text-sm border-t border-border pt-4">
+        <% if (profileUser.age) { %>
+          <div class="flex items-center gap-2">
+            <span class="text-text-muted w-24">Ikä</span>
+            <span class="text-text font-medium"><%= profileUser.age %></span>
+          </div>
+        <% } %>
+        <% if (profileUser.genre) { %>
+          <div class="flex items-center gap-2">
+            <span class="text-text-muted w-24">Sukupuoli</span>
+            <span class="text-text font-medium"><%= profileUser.genre %></span>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
   </div>
 </div>

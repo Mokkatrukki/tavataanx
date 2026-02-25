@@ -27,14 +27,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Consider native mobile app later, but architecture should support it
 - Touch-friendly interfaces, swipe gestures, mobile navigation patterns
 
-### Retro Terminal Aesthetic
-- **IRC/BBS/Terminal inspired design**
-- Monospace font (IBM Plex Mono)
-- **Warm light theme**: Cream/beige background (#FBF8F1), dark brown text (#2C2416)
-- Orange-red (#D94F1F), warm orange (#E67E22), and golden yellow (#F39C12) accents
-- No rounded corners, no shadows, no gradients
-- Simple, plain, anonymous, oldschool
-- See `/docs/DESIGN_SYSTEM.md` for complete design guide
+### Modern Mobile App Design
+- **Clean, modern mobile UI** (see `/design/` screenshots for reference)
+- Sans-serif font (Inter)
+- **Light theme**: Light gray background (#F5F5F7), white cards, dark text (#111827)
+- Purple/violet primary color (#7C3AED) accents
+- Rounded corners, subtle shadows, clean cards
+- Bottom navigation bar (Koti, Luo, Profiili)
+- See `/design/` folder for UI mockups
 
 ### Language
 - **All UI text is in Finnish**
